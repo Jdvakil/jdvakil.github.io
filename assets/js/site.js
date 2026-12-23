@@ -1,5 +1,7 @@
 // Site interactions: theme, navigation, lazy media, portrait swap, and the robot stage boot.
 
+import { mountSnow } from './snow.js';
+
 const root = document.documentElement;
 const THEME_KEY = 'jdv-theme';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,7 +20,7 @@ function syncTheme() {
   const theme = resolvedTheme();
   root.dataset.themeResolved = theme;
   if (themeButton) themeButton.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-  if (themeColor) themeColor.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#0a0a0b');
+  if (themeColor) themeColor.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#09121f');
 }
 
 themeButton?.addEventListener('click', () => {
@@ -117,13 +119,17 @@ if (portrait) {
   });
 }
 
-/* ------------------------------------------------------------- robot stage */
+/* --------------------------------------------------------- snow and robots */
+
+const snow = document.querySelector('.snow');
+if (snow) mountSnow(snow, document.querySelector('.snow-toggle'));
 
 const stage = document.querySelector('[data-robot-stage]');
 if (stage) {
+  import('./robots.js').then(m => m.mountRobots(stage.parentElement));
   const boot = () => {
     stage.dataset.state = 'loading';
-    import('./fr3-viewer.js')
+    import('./fr3-viewer.js?v=3')
       .then((m) => m.mountRobotStage(stage))
       .catch((err) => {
         console.error('[fr3] could not load the viewer', err);

@@ -17,7 +17,7 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Bouldering — Jay Vakil</title>
     <meta name="description" content="Jay Vakil — bouldering reels.">
-    <meta name="theme-color" content="#0a0a0b">
+    <meta name="theme-color" content="#09121f">
     <link rel="icon" href="assets/favicon.png?v=2" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 
@@ -42,7 +42,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
-    <link rel="stylesheet" href="assets/css/site.css?v=2">
+    <link rel="stylesheet" href="assets/css/site.css?v=3">
     <style>
         .climb-hero {
             position: relative;
@@ -76,6 +76,10 @@
         .nav--photo:not(.is-scrolled) .nav-link:hover { background: rgb(255 255 255 / 0.12); }
         .nav--photo:not(.is-scrolled) .icon-btn { color: #fff; border-color: rgb(255 255 255 / 0.35); }
 
+        @media (max-width: 460px) {
+            .nav-links-inline .nav-link:first-child { display: none; }
+            .nav-actions { margin-left: 0; }
+        }
         .climb-hero .container { padding-block: 120px 40px; }
         .climb-hero .label { color: rgb(255 255 255 / 0.75); }
         .climb-hero h1 { font-size: clamp(44px, 7vw, 88px); line-height: 0.95; letter-spacing: -0.045em; margin-top: 14px; color: #fff; }
@@ -153,6 +157,11 @@
                 <a class="nav-link" href="index.html">Home</a>
             </nav>
             <div class="nav-actions">
+                <button class="icon-btn snow-toggle" type="button" aria-label="Snowfall" aria-pressed="false" hidden>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 1v22M8.5 3 12 6.5 15.5 3m-7 18 3.5-3.5 3.5 3.5M2.5 6.5l19 11M2.5 10.5 7.25 9.25 6 4.5m12 15-1.25-4.75 4.75-1.25m-19 4 19-11M6 19.5l1.25-4.75-4.75-1.25m19-3-4.75-1.25L18 4.5" />
+                    </svg>
+                </button>
                 <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light theme">
                     <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon" /></svg>
                     <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun" /></svg>
@@ -163,6 +172,7 @@
 
     <main id="main">
         <section class="climb-hero">
+            <canvas class="snow" aria-hidden="true"></canvas>
             <div class="container">
                 <span class="label">Off the clock</span>
                 <h1>Bouldering</h1>
@@ -205,7 +215,7 @@
         <video controls playsinline></video>
     </div>
 
-    <script type="module" src="assets/js/site.js?v=2"></script>
+    <script type="module" src="assets/js/site.js?v=3"></script>
     <script>
         (function () {
             var box = document.querySelector('.lightbox');

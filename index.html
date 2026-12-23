@@ -22,7 +22,7 @@
     <meta name="description"
         content="Jay Vakil is a Computer Science PhD student at the University of Colorado Boulder working on robot learning, mobile manipulation, and embodied AI. Previously a Robotics Research Engineer at Meta AI (FAIR).">
     <meta name="keywords" content="Jay Vakil, robotics, robot learning, mobile manipulation, embodied AI, CU Boulder, Meta AI, FAIR">
-    <meta name="theme-color" content="#0a0a0b">
+    <meta name="theme-color" content="#09121f">
     <link rel="canonical" href="https://jdvakil.github.io/">
     <link rel="icon" href="assets/favicon.png?v=2" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
@@ -56,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
-    <link rel="stylesheet" href="assets/css/site.css?v=2">
+    <link rel="stylesheet" href="assets/css/site.css?v=3">
 
     <!-- Third-party modules are pinned to exact versions and verified by hash (SRI). If a CDN
          ever served a modified file, the browser refuses to run it. -->
@@ -140,6 +140,11 @@
                 <a class="nav-link" href="bouldering.html">Bouldering</a>
             </nav>
             <div class="nav-actions">
+                <button class="icon-btn snow-toggle" type="button" aria-label="Snowfall" aria-pressed="false" hidden>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 1v22M8.5 3 12 6.5 15.5 3m-7 18 3.5-3.5 3.5 3.5M2.5 6.5l19 11M2.5 10.5 7.25 9.25 6 4.5m12 15-1.25-4.75 4.75-1.25m-19 4 19-11M6 19.5l1.25-4.75-4.75-1.25m19-3-4.75-1.25L18 4.5" />
+                    </svg>
+                </button>
                 <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light theme">
                     <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon" /></svg>
                     <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun" /></svg>
@@ -155,39 +160,7 @@
     <main id="main">
         <!-- Hero: bio + live MuJoCo simulation of a Franka FR3 -->
         <section class="hero" id="top" data-robot-hero>
-            <div class="stage" data-robot-stage data-state="idle">
-                <canvas tabindex="0" aria-label="Interactive simulation of a Franka Research 3 robot arm. Hover to steer the gripper, click a block to pick it up, drag to throw blocks or move the arm."></canvas>
-                <div class="stage-loader" role="status" aria-live="polite">
-                    <span class="label">Booting MuJoCo · WebAssembly</span>
-                    <span class="loader-bar"><i></i></span>
-                    <span class="label" data-hud="progress">0%</span>
-                </div>
-                <div class="stage-fallback">
-                    <span class="label">Simulation unavailable</span>
-                    <p>This browser couldn't start the live MuJoCo simulation (it needs WebGL and WebAssembly).</p>
-                </div>
-                <div class="hud">
-                    <div class="hud-inner">
-                        <p class="hud-chip"><span class="live-dot"></span><span>Live · MuJoCo 3.14 · WebAssembly</span></p>
-                        <div class="hud-panel">
-                            <div class="hud-head">
-                                <span class="hud-mode" data-hud="mode">Autopilot</span>
-                                <span class="hud-status" data-hud="status">Starting</span>
-                                <span class="hud-rate" data-hud="rate" aria-hidden="true"></span>
-                                <button class="hud-btn" type="button" data-action="reset" aria-label="Reset the simulation">
-                                    <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>Reset
-                                </button>
-                            </div>
-                            <div class="hud-telemetry" aria-hidden="true">
-                                <ol class="hud-joints" data-hud="joints"></ol>
-                                <span class="hud-grip">Grip <span data-hud="grip">—</span></span>
-                            </div>
-                            <p class="hud-hint"><span class="hint-pointer">Hover to steer · click a block to grasp it · drag blocks to throw · drag the arm to move it</span><span class="hint-auto">Autonomous demo · interactive on desktop</span></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+            <canvas class="snow" aria-hidden="true"></canvas>
             <div class="container">
                 <div class="hero-copy">
                     <div class="identity">
@@ -205,28 +178,50 @@
                             })();
                         </script>
                         <div>
-                            <p class="label identity-role">PhD Student · CU Boulder</p>
+                            <p class="label identity-role">CS PhD Student · CU Boulder</p>
                             <h1 class="hero-title">Jay Vakil</h1>
                         </div>
                     </div>
-                    <p class="hero-lead">I work on robot learning, mobile manipulation, and embodied&nbsp;AI, building intelligent agents that interact robustly with the physical world.</p>
+                    <p class="hero-lead">I study how robots learn to move through the world and manipulate objects, even when they can’t see everything around them.</p>
                     <p class="hero-bio">
-                        I'm a Computer Science PhD student at the
+                        I work on robot learning, mobile manipulation, and embodied AI at the
                         <a class="link" href="https://www.colorado.edu/cs/">University of Colorado Boulder</a>, advised by
-                        <a class="link" href="https://alessandro.ronc.one">Alessandro Roncone</a>. Before my PhD, I was a
-                        Robotics Research Engineer at <a class="link" href="https://ai.meta.com/research/">Meta AI (FAIR)</a>,
-                        where I contributed to large-scale initiatives such as
+                        <a class="link" href="https://alessandro.ronc.one">Alessandro Roncone</a>. Previously, I was a robotics research engineer at <a class="link" href="https://ai.meta.com/research/">Meta AI (FAIR)</a>,
+                        where I worked on
                         <a class="link" href="https://robotics-transformer-x.github.io">RT-X</a>,
                         <a class="link" href="https://robopen.github.io">RoboAgent</a>, and
                         <a class="link" href="https://ok-robot.github.io">OK-Robot</a>.
                     </p>
                     <p class="hero-links">
+                        <a href="#research">Publications <span aria-hidden="true">↓</span></a>
                         <a href="media/JayDV_CV.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-doc" /></svg>CV</a>
-                        <a href="https://scholar.google.com/citations?hl=en&amp;user=CuCLJkUAAAAJ" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-scholar" /></svg>Google Scholar</a>
-                        <a href="https://github.com/jdvakil" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github" /></svg>GitHub</a>
-                        <a href="https://www.linkedin.com/in/jdvakil/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-linkedin" /></svg>LinkedIn</a>
-                        <a href="https://twitter.com/jdvakil" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>X / Twitter</a>
+                        <a href="https://scholar.google.com/citations?hl=en&amp;user=CuCLJkUAAAAJ" target="_blank" rel="noopener" aria-label="Google Scholar"><svg class="icon" aria-hidden="true"><use href="#i-scholar" /></svg><span><span class="scholar-prefix">Google </span>Scholar</span></a>
+                        <a href="https://github.com/jdvakil" target="_blank" rel="noopener" class="social" aria-label="GitHub" title="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github" /></svg></a>
+                        <a href="https://www.linkedin.com/in/jdvakil/" target="_blank" rel="noopener" class="social" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="#i-linkedin" /></svg></a>
+                        <a href="https://twitter.com/jdvakil" target="_blank" rel="noopener" class="social" aria-label="X" title="X"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></a>
                     </p>
+                </div>
+            </div>
+
+            <div class="studio" data-robot="arm">
+                <div class="stage" data-robot-stage data-state="idle">
+                    <canvas tabindex="0" aria-label="Interactive Franka Research 3. Hover to steer, click to pick up or place a block, drag to throw or orbit. Press R to reset."></canvas>
+                    <div class="stage-loader" role="status">
+                        <span class="label">Loading Franka FR3</span>
+                        <span class="loader-bar"><i></i></span>
+                    </div>
+                </div>
+                <button class="robot-demo" type="button" hidden></button>
+                <div class="robot-controls">
+                    <div class="robot-picker" role="group" aria-label="Choose a robot">
+                        <button type="button" data-model="arm" aria-pressed="true">Franka FR3</button>
+                        <button type="button" data-model="dog" aria-pressed="false">Quadruped</button>
+                        <button type="button" data-model="rover" aria-pressed="false">Rover</button>
+                    </div>
+                    <button class="icon-btn reset" type="button" data-action="reset" hidden aria-label="Reset the simulation" title="Reset Franka">
+                        <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>
+                    </button>
+                    <p class="robot-hint" aria-live="polite"></p>
                 </div>
             </div>
         </section>
@@ -569,8 +564,8 @@
                 </p>
             </div>
             <div class="footer-note">
-                <p>The robot up top is a Franka Research 3 with a Franka Hand, simulated live in your browser by
-                    <a href="https://mujoco.org" target="_blank" rel="noopener">MuJoCo</a> 3.14 compiled to WebAssembly and rendered with
+                <p>The Franka Research 3 runs live in your browser using
+                    <a href="https://mujoco.org" target="_blank" rel="noopener">MuJoCo</a> 3.14 and
                     <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>. Robot models from
                     <a href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noopener">MuJoCo Menagerie</a> (Apache-2.0).</p>
                 <p>© 2026 Jay Vakil</p>
@@ -578,7 +573,7 @@
         </div>
     </footer>
 
-    <script type="module" src="assets/js/site.js?v=2"></script>
+    <script type="module" src="assets/js/site.js?v=3"></script>
 </body>
 
 </html>

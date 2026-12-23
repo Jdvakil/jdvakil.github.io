@@ -124,20 +124,12 @@ export class RobotStage {
     this.root = root;
     this.canvas = root.querySelector('canvas');
     this.hero = root.closest('[data-robot-hero]') || root;
-    this.hud = {
-      status: root.querySelector('[data-hud="status"]'),
-      mode: root.querySelector('[data-hud="mode"]'),
-      rate: root.querySelector('[data-hud="rate"]'),
-      grip: root.querySelector('[data-hud="grip"]'),
-      joints: root.querySelector('[data-hud="joints"]'),
-      progress: root.querySelector('[data-hud="progress"]'),
-    };
     this.raycaster = new THREE.Raycaster();
     this.ndc = new THREE.Vector2();
     this.press = null;
     this.lastUser = -Infinity;
     this.running = false;
-    this.visible = true;
+    this.visible = false;
     this.cam = { ...HOME_VIEW, dist: 3.1, target: [0.27, 0.0, 0.35], vaz: 0, vel: 0 };
     this.setInteractive(INTERACTIVE.matches);
     INTERACTIVE.addEventListener('change', (e) => this.setInteractive(e.matches));
@@ -147,6 +139,7 @@ export class RobotStage {
   setInteractive(on) {
     this.interactive = on;
     this.root.dataset.interactive = String(on);
+    this.canvas.tabIndex = on ? 0 : -1;
     if (!on && this.sim) {
       this.cancelPress();
       this.sim.clearHover();
@@ -160,7 +153,6 @@ export class RobotStage {
 
   setProgress(f) {
     this.root.style.setProperty('--progress', f.toFixed(3));
-    if (this.hud.progress) this.hud.progress.textContent = `${Math.round(f * 100)}%`;
   }
 
   async load() {
@@ -332,20 +324,6 @@ export class RobotStage {
     this.stem.frustumCulled = false;
     w.add(this.stem);
 
-    // Setpoint frame (RViz colours): where the controller is steering the TCP.
-    this.triad = new THREE.Group();
-    const axis = (color, rot) => {
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.05, 8), flat(color, 0.95));
-      mesh.geometry.translate(0, 0.025, 0);
-      mesh.rotation.set(...rot);
-      mesh.renderOrder = 3;
-      this.triad.add(mesh);
-    };
-    axis(0xff4040, [0, 0, -Math.PI / 2]);
-    axis(0x33d17a, [0, 0, 0]);
-    axis(0x3b82f6, [Math.PI / 2, 0, 0]);
-    w.add(this.triad);
-
     const springGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
     this.spring = new THREE.Line(springGeo, new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.9, depthTest: false, toneMapped: false }));
     this.spring.renderOrder = 4;
@@ -365,24 +343,20 @@ export class RobotStage {
     const accent = new THREE.Color(get('--accent', '#ff5a1f'));
     this.gridMat.uniforms.uAccent.value.copy(accent);
     for (const mesh of [this.ring, this.ringDot, this.stem, this.spring]) mesh.material.color.copy(accent);
-    this.blockMeshes[0].material.color.copy(accent);
   }
 
   resize() {
+    if (this.root.hidden) return;
     const r = this.root.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // Shift the principal point so the robot sits clear of the hero copy and HUD (set from CSS).
-    const css = getComputedStyle(this.root);
-    const shift = parseFloat(css.getPropertyValue('--stage-shift')) || 0;
-    const lift = parseFloat(css.getPropertyValue('--stage-lift')) || 0;
-    this.camera.setViewOffset(w, h, -shift * w, lift * h, w, h);
-    // Pull back on narrow/portrait stages so the whole workspace stays in frame; CSS can
-    // zoom in on small stages that don't need room for the HUD.
-    const aspect = w / h;
-    const zoom = parseFloat(css.getPropertyValue('--stage-zoom')) || 1;
-    this.cam.fit = zoom * (aspect < 1.1 ? 1 + (1.1 - aspect) * 0.9 : 1);
+    // Align the workspace with the selector and leave room for the controls below.
+    const center = this.hero.querySelector('.robot-controls').getBoundingClientRect();
+    const offset = center.left + center.width / 2 - (r.left + w / 2);
+    const stacked = Math.abs(offset) < 1;
+    this.camera.setViewOffset(w, h, -offset, (stacked ? 0.105 : 0.045) * h, w, h);
+    this.cam.fit = stacked ? Math.max(0.91, 0.88 * h / w) : Math.max(1, 1.38 * h / w);
     this.camera.updateProjectionMatrix();
     this.size = { w, h };
   }
@@ -398,7 +372,7 @@ export class RobotStage {
     this.hero.addEventListener('pointermove', (e) => this.onMove(e));
     this.hero.addEventListener('pointerleave', () => { if (this.interactive) { this.sim.clearHover(); this.hoverHit(null); } });
     c.addEventListener('dblclick', () => { if (this.interactive) this.resetView(); });
-    this.root.querySelectorAll('[data-action]').forEach((btn) => {
+    this.hero.querySelectorAll('[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.dataset.action === 'reset') {
           this.sim.reset();
@@ -446,7 +420,7 @@ export class RobotStage {
   }
 
   onMove(e) {
-    if (!this.interactive) return;
+    if (!this.interactive || this.root.hidden) return;
     this.userActive();
     const p = this.press;
     if (p && e.pointerId === p.id) {
@@ -558,8 +532,6 @@ export class RobotStage {
 
   start() {
     this.last = performance.now();
-    this.rate = { sim: 0, wall: 0, value: 1 };
-    this.hudTimer = 0;
     this.frameTimes = [];
     this.kick();
   }
@@ -583,20 +555,12 @@ export class RobotStage {
 
     const sim = this.sim;
     if (!REDUCED_MOTION && sim.mode === 'manual' && !sim.task && !this.press && now - this.lastUser > IDLE_MS) sim.setAuto(true);
-    const t0 = sim.simTime;
     sim.tick(dt);
-    this.rate.sim += sim.simTime - t0;
-    this.rate.wall += dt;
-    if (this.rate.wall > 1) { this.rate.value = this.rate.sim / this.rate.wall; this.rate.sim = this.rate.wall = 0; }
-
     this.syncBodies(dt);
     this.updateMarkers(dt);
     this.updateCamera(dt);
     this.renderer.render(this.scene, this.camera);
     this.adapt(dt);
-
-    this.hudTimer += dt;
-    if (this.hudTimer > 0.1) { this.hudTimer = 0; this.updateHud(); }
   }
 
   syncBodies(dt) {
@@ -621,7 +585,7 @@ export class RobotStage {
 
   updateMarkers(dt) {
     const sim = this.sim;
-    const active = sim.mode === 'manual' || sim.task !== null;
+    const active = sim.mode === 'manual';
     this.markerAlpha += ((active ? 1 : 0) - this.markerAlpha) * Math.min(1, dt * 6);
     const a = this.markerAlpha;
     const g = sim.goalPos, c = sim.cmdPos;
@@ -632,14 +596,10 @@ export class RobotStage {
     stem.setXYZ(1, c[0], c[1], c[2]);
     stem.needsUpdate = true;
     this.stem.computeLineDistances();
-    this.triad.position.set(c[0], c[1], c[2]);
-    // Setpoint frame: x = (cos, sin, 0), y = (sin, -cos, 0), z = down.
-    this.triad.rotation.set(Math.PI, 0, -sim.cmdYaw);
     this.ring.material.opacity = 0.85 * a;
     this.ringDot.material.opacity = 0.85 * a;
     this.stem.material.opacity = 0.55 * a;
-    this.triad.children.forEach((m) => { m.material.opacity = 0.9 * a; });
-    this.ring.visible = this.ringDot.visible = this.stem.visible = this.triad.visible = a > 0.01;
+    this.ring.visible = this.ringDot.visible = this.stem.visible = a > 0.01;
 
     const dp = sim.dragPoint();
     this.spring.visible = !!dp;
@@ -691,27 +651,6 @@ export class RobotStage {
       this.renderer.setPixelRatio(Math.max(1, pr - 0.5));
       this.resize();
     }
-  }
-
-  updateHud() {
-    const sim = this.sim, hud = this.hud;
-    if (hud.mode) hud.mode.textContent = sim.mode === 'auto' ? 'Autopilot' : 'Manual';
-    if (hud.status) hud.status.textContent = sim.status;
-    if (hud.rate) hud.rate.textContent = `${Math.round(1 / sim.timestep)} Hz · ${this.rate.value.toFixed(2)}× RT`;
-    if (hud.grip) hud.grip.textContent = `${(sim.gripperWidth() * 1000).toFixed(0).padStart(2, '0')} mm`;
-    if (hud.joints) {
-      if (!hud.joints.children.length) {
-        hud.joints.innerHTML = Array.from({ length: 7 }, (_, i) => `<li><span>J${i + 1}</span><b><i></i></b><em></em></li>`).join('');
-      }
-      const q = sim.armQ();
-      [...hud.joints.children].forEach((li, i) => {
-        const lo = sim.qlo[i], hi = sim.qhi[i];
-        li.children[1].firstChild.style.setProperty('--v', ((q[i] - lo) / (hi - lo)).toFixed(3));
-        const deg = Math.round((q[i] * 180) / Math.PI);
-        li.children[2].textContent = `${deg < 0 ? '−' : '+'}${String(Math.abs(deg)).padStart(3, '0')}°`;
-      });
-    }
-    this.root.dataset.mode = sim.mode;
   }
 }
 

@@ -10,13 +10,24 @@ bouldering.html         bouldering reels
 assets/css/site.css     design tokens, light/dark themes, all page styles
 assets/js/site.js       theme toggle, nav, lazy video, portrait swap, robot boot
 assets/js/fr3-sim.js    MuJoCo simulation + IK controller + pick-and-place autopilot
-assets/js/fr3-viewer.js three.js renderer, pointer interaction, HUD
+assets/js/fr3-viewer.js three.js renderer and pointer interaction
+assets/js/robots.js     robot selector and interactive SVG quadruped and rover
+assets/js/snow.js       interactive snowfall for the homepage and bouldering intro
 assets/fr3/             robot model: scene.xml (MJCF), collision meshes, fr3.glb (visuals)
 media/web/              web-optimised images, videos, portraits and colour logos
 tools/                  scripts that regenerate assets/fr3/fr3.glb, media/web/ and the logos
 ```
 
-## The robot in the hero
+## Interactive demos
+
+The selector switches between the live arm and two SVG illustrations. Move the pointer
+to guide the quadruped or drive the rover. Click or tap to make the quadruped bow or
+the rover scan. The quadruped is the fallback if the arm fails to load.
+
+The snowflake button toggles snowfall on both pages. Snow responds to pointer movement
+and taps, pauses outside the viewport, and starts off for visitors who prefer reduced motion.
+
+## The Franka arm
 
 A Franka Research 3 with a Franka Hand, simulated live in the browser by the official
 MuJoCo WebAssembly build (`@mujoco/mujoco`, loaded from jsDelivr) and rendered with three.js.
