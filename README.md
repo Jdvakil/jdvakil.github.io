@@ -10,7 +10,6 @@ bouldering.html         bouldering reels
 assets/css/site.css     design tokens, light/dark themes, all page styles
 assets/js/site.js       theme toggle, nav, publication player, portrait swap, robot boot
 assets/js/publications.js  BibTeX from the visible publication metadata
-assets/js/experiments.js   interactive illustrations of three research concepts
 assets/js/studio.js     shared lighting, reflections, shadows, floor grid and gift wrap
 assets/js/fr3-sim.js    MuJoCo simulation + IK controller + pick-and-place autopilot
 assets/js/fr3-viewer.js three.js renderer and pointer interaction
@@ -61,10 +60,8 @@ play visible previews. Open a thumbnail to watch the full clip, then use the
 arrow buttons or keys to change videos. The player reads `data-full` from each
 button and falls back to its preview source. Escape closes the player.
 
-The first three papers have interactive illustrations. These use simplified
-mechanics with illustrative parameters. The first models sliding friction,
-the second computes clearance for two inverse kinematics solutions, and the
-third applies a torque limit to a horizontal arm carrying a point mass.
+Use figures and footage from the paper or its project for publication
+previews. Papers without source media use a text-only entry.
 
 Each article has a stable `data-cite` key. The BibTeX reader uses the displayed
 title, author order, venue, submission status and optional project link.

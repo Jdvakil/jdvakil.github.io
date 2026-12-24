@@ -112,8 +112,7 @@ for (const dialog of dialogs) {
 
 if (player) {
   import('./publications.js').then(m => m.mountCitations(document.querySelector('.citation')));
-  import('./experiments.js').then(m => m.mountExperiments(document.querySelector('.experiment')));
-  const buttons = [...document.querySelectorAll('button.pub-media:not([data-try])')];
+  const buttons = [...document.querySelectorAll('button.pub-media')];
   const video = player.querySelector('video');
   const project = player.querySelector('[data-project]');
   const error = player.querySelector('[role="status"]');
@@ -128,7 +127,7 @@ if (player) {
     project.hidden = !link;
     project.href = link?.href || '';
     player.querySelector('h2').textContent = paper.querySelector('h3').textContent;
-    player.querySelector('[data-counter]').textContent = 'Demo ' + (current + 1) + ' / ' + buttons.length;
+    player.querySelector('[data-counter]').textContent = 'Video ' + (current + 1) + ' / ' + buttons.length;
     error.hidden = true;
     video.poster = preview.poster;
     video.src = button.dataset.full || preview.querySelector('source').src;
