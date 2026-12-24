@@ -31,6 +31,9 @@ robot has a transparent WebP render of its initial pose, which fades out after
 the first live frame. If WebGL or the shared runtime is unavailable, the
 selected robot remains visible as a still. Keep the camera framing and
 startup poses in sync with the images when updating either model.
+Both views share the same floor, grid and camera in `assets/js/studio.js`.
+Stretch is rendered at half scale so each cube covers one grid square.
+The simulation uses the original model dimensions.
 
 Use the expand button or press **P** to open the robot playground. A live
 robot can enter browser fullscreen. During loading or when fullscreen is
@@ -55,8 +58,9 @@ and taps, pauses outside the viewport, and starts off for visitors who prefer re
 
 ## Publications
 
-Hover over a paper or focus its controls to preview its clip. Touch screens
-play visible previews. Open a thumbnail to watch the full clip, then use the
+Publication and climbing previews autoplay muted when visible. They pause
+offscreen, in a hidden tab or while a dialog is open.
+Open a paper thumbnail to watch the full clip, then use the
 arrow buttons or keys to change videos. The player reads `data-full` from each
 button and falls back to its preview source. Escape closes the player.
 

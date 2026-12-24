@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createStudio, reflectBase, wrapBlocks, celebrate } from './studio.js?v=7';
+import { HOME_VIEW, createStudio, reflectBase, wrapBlocks, celebrate } from './studio.js?v=10';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js?v=6';
 import { StretchTask } from './mobile-tasks.js?v=5';
@@ -37,8 +37,14 @@ class Workspace {
     }
     this.data = new mj.MjData(this.model);
     this.group = new THREE.Group();
-    // MuJoCo uses Z up. The lights and camera use three.js's Y up.
-    this.group.rotation.x = -Math.PI / 2;
+    // Stretch uses 10 cm cubes and Franka uses 5 cm cubes. Fit each cube to
+    // one grid cell in the display only. MuJoCo still runs in metres.
+    const scale = 0.5;
+    this.group.scale.setScalar(scale);
+    // Convert Z-up to Y-up, then turn the bench toward the shared camera.
+    this.group.rotation.set(-Math.PI / 2, HOME_VIEW.az + 2.33, 0, 'YXZ');
+    this.group.position.set(0.27, 0, 0);
+    this.group.translateY(0.37 * scale);
     this.group.add(links);
     this.picks = [];
     this.bodies = [];
@@ -87,8 +93,7 @@ class Workspace {
     this.mj.mj_resetData(this.model, this.data);
     this.task = new StretchTask();
     this.acc = 0;
-    this.az = -2.33;
-    this.el = 0.34;
+    Object.assign(this, HOME_VIEW);
     this.data.qpos.set(this.task.pose);
     this.mj.mj_forward(this.model, this.data);
   }
@@ -125,10 +130,10 @@ export class MobileViewer {
     this.hero = canvas.closest('[data-robot-hero]');
     this.visible = false;
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const { renderer, scene } = createStudio(canvas, { stretch: true });
-    this.renderer = renderer;
-    this.scene = scene;
-    this.camera = new THREE.PerspectiveCamera(26, 1, 0.05, 30);
+    this.studio = createStudio(canvas);
+    this.renderer = this.studio.renderer;
+    this.scene = this.studio.scene;
+    this.camera = this.studio.camera;
     this.bindInput();
     new ResizeObserver(() => this.resize()).observe(canvas);
     new IntersectionObserver(([entry]) => {
@@ -163,14 +168,7 @@ export class MobileViewer {
   }
 
   resize() {
-    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    if (!w || !h) return;
-    this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    const poster = this.canvas.parentElement.querySelector('.robot-poster');
-    this.camera.zoom = (poster.getBoundingClientRect().height || h) / h;
-    this.camera.updateProjectionMatrix();
-    this.draw(0);
+    if (this.studio.resize()) this.draw(0);
   }
 
   draw(dt) {
@@ -180,12 +178,7 @@ export class MobileViewer {
     w.wrap(this.hero.hasAttribute('data-gifts'));
     w.tick(dt);
     if (unloading !== w.task.unloading) this.update();
-    const { az, el } = w;
-    const d = 2.11 / 0.46;
-    const target = new THREE.Vector3(0, 0.61, 0.37);
-    this.camera.position.set(Math.cos(az) * Math.cos(el), Math.sin(el), -Math.sin(az) * Math.cos(el));
-    this.camera.position.multiplyScalar(d).add(target);
-    this.camera.lookAt(target);
+    this.studio.orbit(w);
     this.renderer.render(this.scene, this.camera);
     if (w.task.count > count) celebrate(this.canvas, this.camera, w.picks[w.task.active]);
   }

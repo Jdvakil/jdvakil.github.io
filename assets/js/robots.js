@@ -51,7 +51,7 @@ export function mountRobots(studio) {
     canvas.setAttribute('aria-label', names[model] + ' stacking blocks');
     update();
     try {
-      const { MobileViewer } = await import('./mobile-viewer.js?v=7');
+      const { MobileViewer } = await import('./mobile-viewer.js?v=10');
       if (studio.dataset.robot !== model) return;
       if (!viewer) viewer = new MobileViewer(canvas, update);
       await viewer.show();

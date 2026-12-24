@@ -170,16 +170,23 @@ button { font: inherit; color: inherit; }
   position: absolute; inset: 0;
   background: radial-gradient(ellipse 37% 65% at var(--center) 48%, var(--glow), transparent 85%);
 }
-.stage, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage, .robot-demo { container-type: size; }
+/* Both cameras use this same space between the navigation and the controls. */
+.stage, .robot-demo {
+  position: absolute; left: var(--center); transform: translateX(-50%);
+  top: max(64px, 9%); bottom: calc(5% + 76px); width: min(49%, 660px);
+  container-type: size;
+}
 .studio canvas, .robot-poster { transition: opacity 0.35s var(--ease); }
-.studio canvas { opacity: 0; touch-action: pan-y; }
+.studio canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; touch-action: pan-y;
+}
 .stage canvas { cursor: crosshair; }
 .studio [data-state='ready'] canvas { opacity: 1; }
 .studio > :not([data-state='ready']) > canvas, .stage[data-interactive='false'] canvas { pointer-events: none; }
 .robot-poster {
-  position: absolute; left: var(--center); top: 45.5%; transform: translate(-50%, -50%);
-  width: min(100cqh, 72.46cqw); aspect-ratio: 1; height: auto; max-width: none; pointer-events: none;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(120cqh, 126cqw); aspect-ratio: 1; height: auto; max-width: none; pointer-events: none;
   background: radial-gradient(ellipse 46% 17% at 50% 72%, rgb(var(--stage-grid) / 0.095), transparent);
 }
 .studio [data-state='ready'] .robot-poster { opacity: 0; transition-delay: 0.12s; }
@@ -220,12 +227,7 @@ button { font: inherit; color: inherit; }
 .hero-links a:hover .icon { color: var(--accent-text); }
 
 /* Robot selector and mobile robot workspace */
-.robot-demo {
-  position: absolute; left: var(--center); top: 46%; transform: translate(-50%, -50%);
-  width: min(48%, 620px); height: 70%;
-}
-.robot-demo .robot-poster { left: 50%; top: 50%; width: min(100cqh, 103.94cqw); }
-.robot-demo canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.robot-demo canvas { cursor: grab; }
 .robot-demo canvas:active { cursor: grabbing; }
 .robot-controls {
   position: absolute; left: var(--center); bottom: 5%; transform: translateX(-50%);
@@ -255,8 +257,9 @@ button { font: inherit; color: inherit; }
 .hero[data-expanded] { height: 100%; min-height: 0; background: var(--bg); }
 .hero[data-expanded] > .container { display: none; }
 .hero[data-expanded] .studio { --center: 50%; position: absolute; inset: 0; height: auto; }
-.hero[data-expanded] .stage .robot-poster { width: min(105cqh, 128cqw); top: 46%; }
-.hero[data-expanded] .robot-demo { width: 95%; height: 80%; top: 46%; }
+.hero[data-expanded] :is(.stage, .robot-demo) {
+  width: 100%; top: clamp(60px, 10%, 86px); bottom: calc(max(16px, 3.5%) + 76px);
+}
 .hero[data-expanded] .robot-controls { width: min(100%, 560px); bottom: max(16px, 3.5%); }
 .hero[data-expanded] .studio canvas { touch-action: none; }
 .hero[data-expanded] .snow { mask-image: none; }
@@ -277,8 +280,7 @@ button { font: inherit; color: inherit; }
 }
 @media (max-height: 590px) {
   .hero[data-expanded] .play-tools { padding-block: 6px; }
-  .hero[data-expanded] .stage .robot-poster { width: min(92cqh, 120cqw); top: 50%; }
-  .hero[data-expanded] .robot-demo { height: 70%; top: 48%; }
+  .hero[data-expanded] :is(.stage, .robot-demo) { top: 50px; bottom: 54px; }
   .hero[data-expanded] .robot-controls { bottom: 6px; }
   .hero[data-expanded] .robot-hint { display: none; }
 }
@@ -504,8 +506,7 @@ button.chip:enabled:hover { color: var(--fg); border-color: var(--fg-3); }
   .hero { flex-direction: column; align-items: stretch; min-height: 0; }
   .hero-copy { width: 100%; padding-block: 96px 0; max-width: 620px; margin-inline: auto; }
   .studio { position: relative; inset: auto; height: clamp(390px, 100vw, 530px); --center: 50%; }
-  .stage .robot-poster { top: 38%; width: min(100cqh, 113.64cqw); }
-  .robot-demo { width: min(96%, 540px); top: 40%; }
+  .stage, .robot-demo { width: 100%; top: 0; bottom: 94px; }
   .robot-controls { width: 100%; bottom: 18px; }
   .robot-picker button { padding-inline: 12px; }
 

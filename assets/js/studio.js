@@ -1,8 +1,11 @@
-// Both robots share the same studio. Their models use metres and a Z-up frame.
+// Both robot views share one framing, floor and lighting setup.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export function createStudio(canvas, { stretch = false } = {}) {
+export const HOME_VIEW = { az: 1.16, el: 0.30 };
+const target = new THREE.Vector3(0.27, 0.35, 0);
+
+export function createStudio(canvas) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2));
@@ -18,13 +21,28 @@ export function createStudio(canvas, { stretch = false } = {}) {
   pmrem.dispose();
   room.dispose();
 
-  // The two home cameras face opposite directions. Keep the highlights on the
-  // same side of the silhouette, with a broad key and a brighter edge behind.
-  const sign = stretch ? -1 : 1;
-  const span = stretch ? 1.65 : 0.95;
+  // The square renders use this lens and orbit. Fit that square uniformly
+  // inside the stage, preserving the canvas aspect ratio for picking too.
+  const camera = new THREE.PerspectiveCamera(25, 1, 0.05, 30);
+  const poster = canvas.parentElement.querySelector('.robot-poster');
+  function resize() {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width || !height) return false;
+    renderer.setSize(Math.round(width), Math.round(height), false);
+    camera.aspect = width / height;
+    camera.zoom = poster.getBoundingClientRect().width / height;
+    camera.updateProjectionMatrix();
+    return true;
+  }
+  function orbit({ az, el }) {
+    camera.position.set(Math.cos(az) * Math.cos(el), Math.sin(el), -Math.sin(az) * Math.cos(el));
+    camera.position.multiplyScalar(3.1).add(target);
+    camera.lookAt(target);
+  }
+  const span = 0.95;
   const key = new THREE.DirectionalLight(0xfff5e8, 2.25);
-  key.target.position.set(stretch ? 0 : 0.3, 0.3, stretch ? 0.37 : 0);
-  key.position.set(2.6 * sign, 4, -2 * sign).add(key.target.position);
+  key.target.position.set(0.3, 0.3, 0);
+  key.position.set(2.6, 4, -2).add(key.target.position);
   key.castShadow = true;
   const resolution = small ? 1024 : 2048;
   key.shadow.mapSize.set(resolution, resolution);
@@ -33,9 +51,9 @@ export function createStudio(canvas, { stretch = false } = {}) {
   key.shadow.normalBias = 0.003 * span;
   key.shadow.radius = resolution / 360;
   const rim = new THREE.DirectionalLight(0xe4efff, 2.4);
-  rim.position.set(-1.6 * sign, 1.2, 1.4 * sign);
+  rim.position.set(-1.6, 1.2, 1.4);
   const fill = new THREE.DirectionalLight(0xffffff, 0.55);
-  fill.position.set(-1.7 * sign, 1, -0.6 * sign);
+  fill.position.set(-1.7, 1, -0.6);
   scene.add(key, key.target, rim, fill);
 
   const plane = new THREE.PlaneGeometry(5, 5);
@@ -47,7 +65,7 @@ export function createStudio(canvas, { stretch = false } = {}) {
     fragmentShader: GRID_FRAG,
     uniforms: {
       uColor: { value: new THREE.Color() }, uAccent: { value: new THREE.Color() },
-      uAlpha: { value: 0.12 }, uStretch: { value: stretch },
+      uAlpha: { value: 0.12 },
     },
     transparent: true, depthWrite: false, toneMapped: false,
   }));
@@ -66,7 +84,7 @@ export function createStudio(canvas, { stretch = false } = {}) {
   }
   applyTheme();
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return { scene, renderer };
+  return { scene, renderer, camera, orbit, resize };
 }
 
 // Mirror only meshes near the floor, without rendering the entire scene twice.
@@ -102,9 +120,11 @@ export function reflectBase(mesh) {
 
 const GRID_VERT = /* glsl */ `
   varying vec2 vXY;
+  varying vec3 vClip;
   void main() {
     vXY = position.xy;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vClip = gl_Position.xyw;
   }
 `;
 
@@ -114,27 +134,31 @@ const GRID_FRAG = /* glsl */ `
   uniform vec3 uColor;
   uniform vec3 uAccent;
   uniform float uAlpha;
-  uniform bool uStretch;
   varying vec2 vXY;
+  varying vec3 vClip;
   float line(vec2 p, float spacing, float width) {
     vec2 q = p / spacing;
-    vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q);
-    return 1.0 - min(min(g.x, g.y) / width, 1.0);
+    vec2 footprint = max(fwidth(q), vec2(1e-5));
+    vec2 g = abs(fract(q - 0.5) - 0.5) / footprint;
+    // Fade lines that project to less than a few pixels apart at low angles.
+    vec2 lines = max(1.0 - g / width, 0.0) * (1.0 - smoothstep(0.15, 0.45, footprint));
+    return max(lines.x, lines.y);
   }
   float ring(float d, float r, float width) {
     return 1.0 - min(abs(d - r) / (fwidth(d) * width), 1.0);
   }
   void main() {
-    vec2 offset = uStretch ? (vXY + vec2(0.0, 0.37)) * 0.65 : vXY - vec2(0.3, 0.0);
-    float fade = 1.0 - smoothstep(0.35, 1.35, length(offset));
-    float minor = line(vXY, uStretch ? 0.1 : 0.05, 0.9) * 0.28;
-    float major = line(vXY, uStretch ? 0.5 : 0.25, 1.1) * 0.7;
+    vec2 edge = abs(vClip.xy / vClip.z);
+    float fade = 1.0 - smoothstep(0.35, 0.98, length(vXY - vec2(0.27, 0.0)));
+    fade *= 1.0 - smoothstep(0.68, 1.0, max(edge.x, edge.y));
+    float minor = line(vXY, 0.05, 0.9) * 0.28;
+    float major = line(vXY, 0.25, 1.1) * 0.7;
     float d = length(vXY);
     float reach = ring(d, 0.855, 1.2);
     float dash = step(0.55, fract(atan(vXY.y, vXY.x) * 72.0 / 6.2831853));
     float a = (max(minor, major) * uAlpha + 0.075 * fade) * fade;
     vec3 col = uColor;
-    float ra = uStretch ? 0.0 : reach * dash * fade * fade * 0.4;
+    float ra = reach * dash * fade * fade * 0.4;
     col = mix(col, uAccent, ra / max(a + ra, 1e-4));
     gl_FragColor = vec4(col, clamp(a + ra, 0.0, 1.0));
     #include <colorspace_fragment>

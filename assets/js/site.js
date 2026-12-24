@@ -4,7 +4,6 @@ import { mountSnow } from './snow.js?v=7';
 
 const root = document.documentElement;
 const THEME_KEY = 'jdv-theme';
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ theme */
 
@@ -63,42 +62,29 @@ if (nav) {
 // Only play visible previews. Pause them while a full video is open.
 const player = document.querySelector('.screening');
 const previews = new Set();
-const hover = matchMedia('(hover: hover) and (pointer: fine)');
 const dialogs = [...document.querySelectorAll('dialog')];
-const papers = [...document.querySelectorAll('.pub')];
-let hovered, focused;
+const lightbox = document.querySelector('.lightbox');
 function syncPreviews() {
-  const pause = document.hidden || dialogs.some(dialog => dialog.open);
+  const pause = document.hidden || dialogs.some(dialog => dialog.open) || lightbox?.classList.contains('is-open');
   for (const video of previews) {
-    const paper = video.closest('.pub');
-    if (pause || (paper && hover.matches && paper !== (hovered || focused))) video.pause();
-    else video.play().catch(() => {});
+    if (pause) video.pause();
+    else if (video.paused) video.play().catch(() => {});
   }
 }
 
-if (!reducedMotion) {
-  // Desktop visitors preview the paper they point to or focus. Touch screens
-  // keep the in-view behaviour, as do the climbing videos on the other page.
-  for (const paper of papers) {
-    paper.addEventListener('pointerenter', () => { hovered = paper; syncPreviews(); });
-    paper.addEventListener('pointerleave', () => { hovered = null; syncPreviews(); });
-    paper.addEventListener('focusin', () => { focused = paper; syncPreviews(); });
-    paper.addEventListener('focusout', () => { focused = null; syncPreviews(); });
-  }
-  hover.addEventListener('change', syncPreviews);
-  const observer = new IntersectionObserver(entries => {
-    for (const { target, intersectionRatio } of entries) {
-      if (intersectionRatio >= 0.2) previews.add(target);
-      else {
-        previews.delete(target);
-        target.pause();
-      }
+const observer = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (isIntersecting) previews.add(target);
+    else {
+      previews.delete(target);
+      target.pause();
     }
-    syncPreviews();
-  }, { threshold: 0.2 });
-  document.querySelectorAll('video[data-autoplay]').forEach(video => observer.observe(video));
-  document.addEventListener('visibilitychange', syncPreviews);
-}
+  }
+  syncPreviews();
+});
+document.querySelectorAll('video[data-autoplay]').forEach(video => observer.observe(video));
+document.addEventListener('visibilitychange', syncPreviews);
+if (lightbox) new MutationObserver(syncPreviews).observe(lightbox, { attributeFilter: ['class'] });
 
 for (const dialog of dialogs) {
   new MutationObserver(syncPreviews).observe(dialog, { attributes: true, attributeFilter: ['open'] });
@@ -208,10 +194,10 @@ if (snow) mountSnow(snow, document.querySelector('.snow-toggle'));
 
 const stage = document.querySelector('[data-robot-stage]');
 if (stage) {
-  import('./robots.js?v=7').then(m => m.mountRobots(stage.parentElement));
+  import('./robots.js?v=10').then(m => m.mountRobots(stage.parentElement));
   const boot = () => {
     stage.dataset.state = 'loading';
-    import('./fr3-viewer.js?v=7')
+    import('./fr3-viewer.js?v=10')
       .then((m) => m.mountRobotStage(stage))
       .catch((err) => {
         console.error('[fr3] could not load the viewer', err);

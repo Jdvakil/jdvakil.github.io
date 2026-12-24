@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createStudio, reflectBase, wrapBlocks, celebrate } from './studio.js?v=7';
+import { HOME_VIEW, createStudio, reflectBase, wrapBlocks, celebrate } from './studio.js?v=10';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { FrankaSim } from './fr3-sim.js?v=7';
 import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js?v=6';
@@ -19,7 +19,6 @@ import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js?v=6';
 const MESHES = ['link0', 'link1', 'link2', 'link3', 'link4', 'link5', 'link6', 'link7', 'hand', 'finger'].map((n) => `meshes/${n}.stl`);
 const ASSET_BASE = new URL('../fr3/', import.meta.url);
 const IDLE_MS = 6000; // hand control back to the autopilot after this long
-const HOME_VIEW = { az: 1.08, el: 0.3 };
 const BLOCK_COLORS = [0xff5a1f, 0xe8b53a, 0x3f6fd8, 0x26282c];
 const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Touch input is reserved for the playground so scrolling past the hero stays easy.
@@ -27,7 +26,6 @@ const INTERACTIVE = matchMedia('(min-width: 901px) and (hover: hover) and (point
 
 // MuJoCo is Z-up; three.js is Y-up. All MuJoCo-space objects live under a group rotated
 // -90 deg about X, so (x, y, z)_mj -> (x, z, -y)_three.
-const toThree = (p, out = new THREE.Vector3()) => out.set(p[0], p[2], -p[1]);
 const toMj = (v) => [v.x, -v.z, v.y];
 
 function robotMaterials() {
@@ -56,12 +54,11 @@ export class RobotStage {
     this.lastUser = -Infinity;
     this.running = false;
     this.visible = false;
-    this.cam = { ...HOME_VIEW, dist: 3.1, target: [0.27, 0.0, 0.35], vaz: 0, vel: 0 };
+    this.cam = { ...HOME_VIEW, vaz: 0, vel: 0 };
     const syncInput = () => this.setInteractive(INTERACTIVE.matches || this.hero.hasAttribute('data-expanded'));
     syncInput();
     INTERACTIVE.addEventListener('change', syncInput);
     new MutationObserver(syncInput).observe(this.hero, { attributes: true, attributeFilter: ['data-expanded'] });
-    this.intro = 0;
   }
 
   setInteractive(on) {
@@ -100,10 +97,11 @@ export class RobotStage {
   /* ------------------------------------------------------------------ scene */
 
   buildScene(glbScene) {
-    const { renderer, scene } = createStudio(this.canvas);
+    this.studio = createStudio(this.canvas);
+    const { renderer, scene, camera } = this.studio;
     this.renderer = renderer;
     this.scene = scene;
-    this.camera = new THREE.PerspectiveCamera(25, 1, 0.05, 30);
+    this.camera = camera;
 
     const world = new THREE.Group();
     world.rotation.x = -Math.PI / 2;
@@ -179,7 +177,7 @@ export class RobotStage {
     this.wrap = wrapBlocks(this.blockMeshes);
     this.buildMarkers();
     this.applyTheme();
-    this.resize();
+    this.studio.resize();
   }
 
   buildMarkers() {
@@ -211,22 +209,6 @@ export class RobotStage {
     for (const mesh of [this.ring, this.ringDot, this.stem, this.spring]) mesh.material.color.copy(accent);
   }
 
-  resize() {
-    if (this.root.hidden) return;
-    const r = this.root.getBoundingClientRect();
-    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
-    this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    // The poster defines the camera frame at each breakpoint, even after fading.
-    const poster = this.root.querySelector('.robot-poster').getBoundingClientRect();
-    const dx = r.left + w / 2 - (poster.left + poster.width / 2);
-    const dy = r.top + h / 2 - (poster.top + poster.height / 2);
-    this.camera.setViewOffset(w, h, dx, dy, w, h);
-    this.camera.zoom = (poster.height || h) / h;
-    this.camera.updateProjectionMatrix();
-    this.size = { w, h };
-  }
-
   /* ------------------------------------------------------------------ input */
 
   bindInput() {
@@ -235,8 +217,8 @@ export class RobotStage {
     c.addEventListener('pointerup', (e) => this.onUp(e));
     c.addEventListener('pointercancel', () => this.cancelPress());
     c.addEventListener('lostpointercapture', () => this.cancelPress());
-    this.hero.addEventListener('pointermove', (e) => this.onMove(e));
-    this.hero.addEventListener('pointerleave', () => { if (this.interactive) { this.sim.clearHover(); this.hoverHit(null); } });
+    c.addEventListener('pointermove', (e) => this.onMove(e));
+    c.addEventListener('pointerleave', () => { if (this.interactive) { this.sim.clearHover(); this.hoverHit(null); } });
     c.addEventListener('dblclick', () => { if (this.interactive) this.resetView(); });
     this.hero.querySelectorAll('[data-formation]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -397,7 +379,7 @@ export class RobotStage {
   /* -------------------------------------------------------------- lifecycle */
 
   bindLifecycle() {
-    new ResizeObserver(() => this.resize()).observe(this.root);
+    new ResizeObserver(() => this.studio.resize()).observe(this.root);
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.kick(); }, { threshold: 0.01 }).observe(this.root);
     document.addEventListener('visibilitychange', () => this.kick());
     new MutationObserver(() => this.applyTheme()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -511,14 +493,7 @@ export class RobotStage {
     }
     cam.az = THREE.MathUtils.clamp(cam.az, -1.0, 1.9);
     cam.el = THREE.MathUtils.clamp(cam.el, 0.1, 1.05);
-    if (!REDUCED_MOTION) this.intro = Math.min(1, this.intro + dt / 2.8);
-    const ease = 1 - Math.pow(1 - this.intro, 3);
-    const dist = cam.dist;
-    const az = cam.az + (1 - ease) * 0.08;
-    const t = cam.target;
-    const p = [t[0] + dist * Math.cos(cam.el) * Math.cos(az), t[1] + dist * Math.cos(cam.el) * Math.sin(az), t[2] + dist * Math.sin(cam.el)];
-    toThree(p, this.camera.position);
-    this.camera.lookAt(toThree(t));
+    this.studio.orbit(cam);
   }
 
   /** Drop the pixel ratio if the device can't keep up. */
@@ -531,7 +506,7 @@ export class RobotStage {
     const pr = this.renderer.getPixelRatio();
     if (avg > 1 / 40 && pr > 1) {
       this.renderer.setPixelRatio(Math.max(1, pr - 0.5));
-      this.resize();
+      this.studio.resize();
     }
   }
 }
