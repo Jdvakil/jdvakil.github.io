@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createStudio, reflectBase } from './studio.js';
+import { createStudio, reflectBase, wrapBlocks, celebrate } from './studio.js?v=7';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js?v=6';
 import { StretchTask } from './mobile-tasks.js?v=5';
@@ -56,6 +56,7 @@ class Workspace {
       if (/^(base_link|link_(left|right)_wheel)__/.test(mesh.name)) reflectBase(mesh);
     }
     this.buildStands();
+    this.wrap = wrapBlocks(this.picks);
     this.reset();
   }
 
@@ -121,6 +122,7 @@ export class MobileViewer {
   constructor(canvas, update) {
     this.update = update;
     this.canvas = canvas;
+    this.hero = canvas.closest('[data-robot-hero]');
     this.visible = false;
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
     const { renderer, scene } = createStudio(canvas, { stretch: true });
@@ -174,7 +176,8 @@ export class MobileViewer {
   draw(dt) {
     const w = this.current;
     if (!w) return;
-    const unloading = w.task.unloading;
+    const { unloading, count } = w.task;
+    w.wrap(this.hero.hasAttribute('data-gifts'));
     w.tick(dt);
     if (unloading !== w.task.unloading) this.update();
     const { az, el } = w;
@@ -184,6 +187,7 @@ export class MobileViewer {
     this.camera.position.multiplyScalar(d).add(target);
     this.camera.lookAt(target);
     this.renderer.render(this.scene, this.camera);
+    if (w.task.count > count) celebrate(this.canvas, this.camera, w.picks[w.task.active]);
   }
 
   run() {

@@ -9,6 +9,7 @@
  * heap and are detached if the heap grows, so views are re-read every tick, never cached.
  */
 
+const FORMATIONS = ['tower', 'row', 'twin', 'grid'];
 const ARM = 7;
 const HALF = 0.025;            // block half-extent
 const HOVER_Z = 0.17;          // TCP height while following the pointer
@@ -770,8 +771,14 @@ export class FrankaSim {
     return true;
   }
 
+  startFormation(kind) {
+    const index = FORMATIONS.indexOf(kind);
+    if (index < 0) return;
+    this.reset();
+    this.formationIndex = index;
+  }
+
   *autopilot() {
-    const kinds = ['tower', 'row', 'twin', 'grid'];
     while (true) {
       this.recoverBlocks();
       if (this.held >= 0) {
@@ -780,7 +787,7 @@ export class FrankaSim {
         yield* this.placeTask({ pos: [x, y, HALF + 0.002], yaw: this.naturalYaw(x, y) });
         continue;
       }
-      const f = this.makeFormation(kinds[this.formationIndex++ % kinds.length]);
+      const f = this.makeFormation(FORMATIONS[this.formationIndex++ % FORMATIONS.length]);
       this.keepOut = f.slots.map((sl) => [sl.pos[0], sl.pos[1]]);
       this.formation = f.name;
       const failures = new Map();

@@ -12,6 +12,15 @@ export function mountSnow(canvas, toggle) {
 
   let width, height, flakes, frame, last, visible = false;
   let pointer = null;
+  let sparks = [];
+  host.addEventListener('flurry', event => {
+    if (!enabled || motion.matches || !visible) return;
+    const { x, y } = event.detail || { x: width / 2, y: height * 0.52 };
+    sparks = Array.from({ length: 38 }, () => ({
+      x, y, vx: (Math.random() - 0.5) * 380, vy: -65 - Math.random() * 230,
+      life: 0.5 + Math.random() * 0.5,
+    }));
+  });
 
   function resize() {
     width = host.clientWidth;
@@ -35,6 +44,19 @@ export function mountSnow(canvas, toggle) {
     last = now;
     ctx.clearRect(0, 0, width, height);
     const light = document.documentElement.dataset.themeResolved === 'light' && !host.classList.contains('climb-hero');
+    if (sparks.length) {
+      ctx.fillStyle = light ? '#995900' : '#ffda8c';
+      sparks = sparks.filter(s => (s.life -= dt) > 0);
+      for (const s of sparks) {
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vy += dt * 460;
+        ctx.globalAlpha = s.life;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.fillStyle = ctx.strokeStyle = light ? '#4e9ccd' : '#e1f6ff';
     for (const f of flakes) {
       const sway = Math.sin(now * 0.0008 + f.phase);

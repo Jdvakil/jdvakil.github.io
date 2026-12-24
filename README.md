@@ -9,7 +9,9 @@ index.html              home page (bio, publications, experience, press, teachin
 bouldering.html         bouldering reels
 assets/css/site.css     design tokens, light/dark themes, all page styles
 assets/js/site.js       theme toggle, nav, publication player, portrait swap, robot boot
-assets/js/studio.js     shared lighting, reflections, shadows and floor grid
+assets/js/publications.js  BibTeX from the visible publication metadata
+assets/js/experiments.js   interactive illustrations of three research concepts
+assets/js/studio.js     shared lighting, reflections, shadows, floor grid and gift wrap
 assets/js/fr3-sim.js    MuJoCo simulation + IK controller + pick-and-place autopilot
 assets/js/fr3-viewer.js three.js renderer and pointer interaction
 assets/js/robots.js     robot selector and loading states
@@ -31,10 +33,12 @@ the first live frame. If WebGL or the shared runtime is unavailable, the
 selected robot remains visible as a still. Keep the camera framing and
 startup poses in sync with the images when updating either model.
 
-Publication thumbnails play silent previews in view. Open a thumbnail to
-watch the full clip, then use the arrow buttons or keys to change videos.
-The player reads `data-full` from each button and falls back to its preview
-source when no larger file is available. Escape closes the player.
+Use the expand button or press **P** to open the robot playground. A live
+robot can enter browser fullscreen. During loading or when fullscreen is
+unavailable the playground fills the viewport. The four Franka buttons start
+a fresh arrangement. The three Stretch buttons restart with the chosen cube.
+Press **G** or tap the gift icon to wrap the blocks. With snow enabled, each
+placement sends up a small burst of gold sparks. Escape closes the playground.
 
 Stretch drives between a low bench and a raised stand, stacks three cubes and
 returns them. Tap a cube to prioritize it, drag to orbit, or press Space to
@@ -50,6 +54,23 @@ available to test two full stack and return cycles offline.
 The snowflake button toggles snowfall on both pages. Snow responds to pointer movement
 and taps, pauses outside the viewport, and starts off for visitors who prefer reduced motion.
 
+## Publications
+
+Hover over a paper or focus its controls to preview its clip. Touch screens
+play visible previews. Open a thumbnail to watch the full clip, then use the
+arrow buttons or keys to change videos. The player reads `data-full` from each
+button and falls back to its preview source. Escape closes the player.
+
+The first three papers have interactive illustrations. These use simplified
+mechanics with illustrative parameters. The first models sliding friction,
+the second computes clearance for two inverse kinematics solutions, and the
+third applies a torque limit to a horizontal arm carrying a point mass.
+
+Each article has a stable `data-cite` key. The BibTeX reader uses the displayed
+title, author order, venue, submission status and optional project link.
+Keep the author names comma-separated and mark submissions with `.pending`
+so that they export as unpublished.
+
 ## The Franka arm
 
 A Franka Research 3 with a Franka Hand, simulated live in the browser by the official
@@ -59,9 +80,11 @@ MuJoCo WebAssembly build (`@mujoco/mujoco`, loaded from jsDelivr) and rendered w
   actuators; the gripper uses the Menagerie Franka Hand tendon actuator.
 - Visitors can hover to steer the gripper, click a block to pick it up, click the table (or
   another block) to place it, drag blocks to throw them, drag the arm to move it, and drag
-  empty space to orbit. This only works on large screens with a mouse or trackpad; phones and
-  tablets get a hands-off demo. After a few idle seconds the autopilot takes over again and cycles through arrangements on its own: a tower, a row sorted by
-  colour, twin towers, and a 2x2 grid, clearing blockers and recovering thrown blocks.
+  empty space to orbit. Phones and tablets get a hands-off preview on the page.
+  In the playground, touch works directly and the arm waits for a tap or drag
+  before handing over control. After a few idle seconds the autopilot takes
+  over and cycles through a tower, a row sorted by colour, twin towers and a
+  2x2 grid, clearing blockers and recovering thrown blocks.
 - `window.fr3` exposes the running stage in the browser console (`fr3.sim` is the simulation).
 
 The arm model comes from `mujoco_menagerie/franka_fr3` and the hand from

@@ -56,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
-    <link rel="stylesheet" href="assets/css/site.css?v=6">
+    <link rel="stylesheet" href="assets/css/site.css?v=7">
 
     <!-- Third-party modules are pinned to exact versions and verified by hash (SRI). If a CDN
          ever served a modified file, the browser refuses to run it. -->
@@ -124,6 +124,8 @@
         <symbol id="i-menu" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5" /></symbol>
         <symbol id="i-close" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" /></symbol>
         <symbol id="i-next" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-expand" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" /></symbol>
+        <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C5 8 4 3 8 3c3 0 4 5 4 5s1-5 4-5c4 0 3 5-4 5Z" /></symbol>
         <symbol id="i-reset" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z" /><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466" /></symbol>
     </svg>
 
@@ -213,7 +215,27 @@
                     <img class="robot-poster" src="assets/robots/stretch.webp" alt="" width="1400" height="1400" fetchpriority="low">
                     <canvas tabindex="0" aria-describedby="robot-hint"></canvas>
                 </div>
+                <div class="play-tools">
+                    <span class="label">Robot playground</span>
+                    <div class="play-tasks">
+                        <button class="chip" type="button" data-formation="tower">Tower</button>
+                        <button class="chip" type="button" data-formation="row">Row</button>
+                        <button class="chip" type="button" data-formation="twin">Twin towers</button>
+                        <button class="chip" type="button" data-formation="grid">Grid</button>
+                    </div>
+                    <div class="play-order" aria-label="Choose the first block" role="group">
+                        <button class="chip" type="button" data-first="0">Orange first</button>
+                        <button class="chip" type="button" data-first="1">Blue first</button>
+                        <button class="chip" type="button" data-first="2">Yellow first</button>
+                    </div>
+                    <button class="icon-btn" type="button" data-gift aria-pressed="false" aria-label="Wrap the blocks as gifts" title="Wrap the blocks as gifts (G)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-gift" /></svg>
+                    </button>
+                </div>
                 <div class="robot-controls">
+                    <button class="icon-btn" type="button" data-expand aria-label="Open robot playground" title="Open robot playground (P)" aria-keyshortcuts="P">
+                        <svg class="icon" aria-hidden="true"><use href="#i-expand" /></svg>
+                    </button>
                     <div class="robot-picker" role="group" aria-label="Choose a robot">
                         <button type="button" data-model="arm" aria-pressed="true">Franka FR3</button>
                         <button type="button" data-model="stretch" aria-pressed="false">Stretch</button>
@@ -235,7 +257,7 @@
                 </div>
                 <p class="section-note">* equal contribution · † equal advising</p>
                 <div class="pubs">
-                    <article class="pub">
+                    <article class="pub" data-cite="gautam_energy">
                         <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch Energy as an Action Space" data-full="media/website_30s_collage.mp4">
                             <video muted loop playsinline preload="none" poster="media/web/energy.webp" data-autoplay aria-label="Robots pushing and toppling blocks with energy as the action"><source src="media/web/energy.mp4" type="video/mp4"></video>
                         </button>
@@ -243,31 +265,43 @@
                             <div class="pub-meta"><span class="venue">RSS 2027</span><span class="pending">Under review</span></div>
                             <h3>Energy as an Action Space for Reinforcement Learning in Contact-Rich Manipulation</h3>
                             <p class="authors">Yaashia Gautam, Umair Yousaf, <span class="me">Jay Vakil</span>, Himanshu Gupta, Alessandro Roncone, Marco Nicotra</p>
+                            <div class="pub-links">
+                                <button class="chip try" type="button" data-try="energy" aria-haspopup="dialog">Try demo</button>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="vakil_sense">
                         <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch Sense what you can’t see">
                             <video muted loop playsinline preload="none" poster="media/web/fridge_pcact.webp" data-autoplay aria-label="PC-ACT reaching into a fridge without colliding"><source src="media/web/fridge_pcact.mp4" type="video/mp4"></video>
                         </button>
                         <div class="pub-body">
-                            <div class="pub-meta"><span class="venue">RSS 2027</span><span class="pending">Under review</span></div>
+                            <div class="pub-meta"><span class="venue">RSS 2027</span><span class="pending">Under review</span><span class="contribution">First author</span></div>
                             <h3>Sense what you can't see: Learning Whole-Body Representations for Collision-Aware Manipulation</h3>
                             <p class="authors"><span class="me">Jay Vakil</span>, Amine Boubrit, Artemis Shaw, Ekshan Raj Verma, Sayak Ray, Ava Abderezaei, Anuj Pasricha, Carson Kohlbrenner, Caleb Escobedo, Nikolaus Correll, Alessandro Roncone</p>
-                            <div class="pub-links"><a class="chip" href="https://jdvakil.github.io/prox_learning.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <button class="chip try" type="button" data-try="reach" aria-haspopup="dialog">Try demo</button>
+                                <a class="chip" href="https://jdvakil.github.io/prox_learning.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
-                        <div class="pub-media" aria-hidden="true">
-                            <svg class="traj" viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M18.0 124.0 L25.1 121.5 L32.2 117.6 L39.3 112.5 L46.4 106.8 L53.5 101.2 L60.6 96.1 L67.7 91.7 L74.8 87.6 L81.9 83.3 L89.0 78.0 L96.1 70.9 L103.2 61.8 L110.3 50.8 L117.4 38.6 L124.5 26.6 L131.6 16.5 L138.7 9.9 L145.8 8.1 L152.9 11.8 L160.0 20.8 L167.1 34.1 L174.2 49.9 L181.3 66.2 L188.4 81.0 L195.5 92.6 L202.6 99.9 L209.7 102.9 L216.8 102.2 L223.9 99.0 L231.0 94.9 L238.1 91.3 L245.2 89.4 L252.3 89.8 L259.4 92.4 L266.5 97.0 L273.6 102.5 L280.7 108.4 L287.8 114.0 L294.9 119.2 L302.0 124.0" stroke-opacity="0.12"/><path d="M18.0 124.0 L25.1 122.7 L32.2 121.5 L39.3 119.2 L46.4 115.4 L53.5 109.8 L60.6 102.7 L67.7 94.8 L74.8 87.0 L81.9 79.9 L89.0 74.0 L96.1 69.4 L103.2 65.7 L110.3 62.2 L117.4 58.0 L124.5 52.5 L131.6 45.4 L138.7 37.0 L145.8 28.1 L152.9 19.9 L160.0 14.0 L167.1 11.6 L174.2 13.7 L181.3 20.5 L188.4 31.6 L195.5 45.8 L202.6 61.5 L209.7 76.9 L216.8 90.3 L223.9 100.6 L231.0 107.1 L238.1 110.1 L245.2 110.4 L252.3 109.1 L259.4 107.4 L266.5 106.6 L273.6 107.3 L280.7 109.7 L287.8 113.7 L294.9 118.6 L302.0 124.0" stroke-opacity="0.17"/><path d="M18.0 124.0 L25.1 119.8 L32.2 115.7 L39.3 111.8 L46.4 107.7 L53.5 103.2 L60.6 97.5 L67.7 90.3 L74.8 81.3 L81.9 71.0 L89.0 59.9 L96.1 49.3 L103.2 40.4 L110.3 34.4 L117.4 32.2 L124.5 34.1 L131.6 39.8 L138.7 48.3 L145.8 58.2 L152.9 68.0 L160.0 76.0 L167.1 81.3 L174.2 83.3 L181.3 82.3 L188.4 78.9 L195.5 74.4 L202.6 70.1 L209.7 67.2 L216.8 66.4 L223.9 68.0 L231.0 71.8 L238.1 77.3 L245.2 83.5 L252.3 89.7 L259.4 95.5 L266.5 100.4 L273.6 104.7 L280.7 108.8 L287.8 113.2 L294.9 118.2 L302.0 124.0" stroke-opacity="0.22"/><path d="M18.0 124.0 L25.1 121.9 L32.2 119.2 L39.3 115.4 L46.4 110.3 L53.5 104.3 L60.6 97.9 L67.7 91.5 L74.8 85.7 L81.9 80.7 L89.0 76.2 L96.1 72.1 L103.2 67.6 L110.3 62.3 L117.4 55.7 L124.5 48.0 L131.6 39.6 L138.7 31.4 L145.8 24.3 L152.9 19.7 L160.0 18.5 L167.1 21.1 L174.2 27.7 L181.3 37.5 L188.4 49.6 L195.5 62.4 L202.6 74.7 L209.7 85.0 L216.8 92.7 L223.9 97.5 L231.0 99.7 L238.1 100.0 L245.2 99.5 L252.3 99.1 L259.4 99.6 L266.5 101.4 L273.6 104.5 L280.7 108.8 L287.8 113.8 L294.9 119.0 L302.0 124.0" stroke-opacity="0.27"/><path d="M18.0 124.0 L25.1 121.5 L32.2 119.4 L39.3 117.1 L46.4 113.9 L53.5 109.4 L60.6 103.6 L67.7 96.8 L74.8 89.4 L81.9 82.1 L89.0 75.4 L96.1 69.7 L103.2 65.1 L110.3 61.3 L117.4 57.8 L124.5 54.3 L131.6 50.1 L138.7 45.2 L145.8 39.7 L152.9 34.1 L160.0 29.2 L167.1 26.0 L174.2 25.3 L181.3 27.6 L188.4 33.2 L195.5 41.7 L202.6 52.4 L209.7 64.1 L216.8 75.6 L223.9 86.0 L231.0 94.3 L238.1 100.3 L245.2 104.1 L252.3 106.1 L259.4 107.1 L266.5 107.9 L273.6 109.3 L280.7 111.5 L287.8 114.9 L294.9 119.2 L302.0 124.0" stroke-opacity="0.32"/><path d="M18.0 124.0 L25.1 119.8 L32.2 115.6 L39.3 111.5 L46.4 107.3 L53.5 102.7 L60.6 97.2 L67.7 90.8 L74.8 83.2 L81.9 74.9 L89.0 66.1 L96.1 57.8 L103.2 50.7 L110.3 45.6 L117.4 43.0 L124.5 43.0 L131.6 45.5 L138.7 49.9 L145.8 55.2 L152.9 60.6 L160.0 65.1 L167.1 68.1 L174.2 69.4 L181.3 69.2 L188.4 67.9 L195.5 66.2 L202.6 65.1 L209.7 65.0 L216.8 66.4 L223.9 69.5 L231.0 73.9 L238.1 79.3 L245.2 85.1 L252.3 90.9 L259.4 96.2 L266.5 101.0 L273.6 105.4 L280.7 109.6 L287.8 114.0 L294.9 118.7 L302.0 124.0" stroke-opacity="0.37"/><path d="M18.0 124.0 L25.1 119.5 L32.2 115.8 L39.3 112.8 L46.4 110.2 L53.5 107.5 L60.6 104.2 L67.7 100.0 L74.8 94.8 L81.9 88.8 L89.0 82.1 L96.1 75.4 L103.2 69.1 L110.3 63.5 L117.4 59.0 L124.5 55.6 L131.6 53.1 L138.7 51.1 L145.8 49.2 L152.9 47.2 L160.0 45.0 L167.1 42.6 L174.2 40.4 L181.3 39.0 L188.4 38.8 L195.5 40.5 L202.6 44.2 L209.7 49.9 L216.8 57.4 L223.9 66.2 L231.0 75.4 L238.1 84.4 L245.2 92.5 L252.3 99.3 L259.4 104.7 L266.5 108.7 L273.6 111.9 L280.7 114.6 L287.8 117.3 L294.9 120.3 L302.0 124.0" stroke-opacity="0.42"/><path d="M18.0 124.0 L25.1 118.7 L32.2 113.7 L39.3 109.1 L46.4 105.1 L53.5 101.8 L60.6 98.9 L67.7 96.2 L74.8 93.3 L81.9 89.8 L89.0 85.5 L96.1 80.5 L103.2 74.7 L110.3 68.6 L117.4 62.5 L124.5 57.0 L131.6 52.4 L138.7 49.1 L145.8 47.0 L152.9 46.2 L160.0 46.3 L167.1 47.0 L174.2 48.0 L181.3 49.1 L188.4 50.3 L195.5 51.6 L202.6 53.3 L209.7 55.7 L216.8 59.0 L223.9 63.5 L231.0 69.2 L238.1 75.7 L245.2 82.9 L252.3 90.3 L259.4 97.3 L266.5 103.7 L273.6 109.2 L280.7 113.7 L287.8 117.5 L294.9 120.8 L302.0 124.0" stroke-opacity="0.47"/><path d="M18.0 124.0 L25.1 119.1 L32.2 114.2 L39.3 109.4 L46.4 104.9 L53.5 100.8 L60.6 97.0 L67.7 93.6 L74.8 90.1 L81.9 86.5 L89.0 82.6 L96.1 78.1 L103.2 73.2 L110.3 68.0 L117.4 62.7 L124.5 57.7 L131.6 53.2 L138.7 49.7 L145.8 47.2 L152.9 45.9 L160.0 45.7 L167.1 46.4 L174.2 47.8 L181.3 49.6 L188.4 51.8 L195.5 54.1 L202.6 56.8 L209.7 59.7 L216.8 63.2 L223.9 67.3 L231.0 72.1 L238.1 77.6 L245.2 83.6 L252.3 89.8 L259.4 96.0 L266.5 102.0 L273.6 107.5 L280.7 112.3 L287.8 116.6 L294.9 120.4 L302.0 124.0" stroke-opacity="0.52"/><path d="M18.0 124.0 L25.1 119.8 L32.2 115.5 L39.3 111.1 L46.4 106.6 L53.5 102.0 L60.6 97.2 L67.7 92.4 L74.8 87.4 L81.9 82.4 L89.0 77.3 L96.1 72.4 L103.2 67.6 L110.3 63.1 L117.4 58.9 L124.5 55.2 L131.6 52.0 L138.7 49.4 L145.8 47.5 L152.9 46.4 L160.0 46.0 L167.1 46.4 L174.2 47.5 L181.3 49.4 L188.4 52.0 L195.5 55.2 L202.6 58.9 L209.7 63.1 L216.8 67.6 L223.9 72.4 L231.0 77.3 L238.1 82.4 L245.2 87.4 L252.3 92.4 L259.4 97.2 L266.5 102.0 L273.6 106.6 L280.7 111.1 L287.8 115.5 L294.9 119.8 L302.0 124.0" stroke="var(--accent)" stroke-width="2"/><circle cx="18" cy="124.0" r="3.5" fill="currentColor" stroke="none"/><circle cx="302" cy="124.0" r="3.5" fill="var(--accent)" stroke="none"/></svg>
-                        </div>
+                    <article class="pub" data-cite="pasricha2025dynamics">
+                        <button class="pub-media trajectory" type="button" data-try="payload" aria-haspopup="dialog" aria-label="Try the payload illustration">
+                            <canvas width="640" height="268" aria-hidden="true"></canvas>
+                        </button>
                         <div class="pub-body">
                             <div class="pub-meta"><span class="venue">CoRL 2025</span></div>
                             <h3>Dynamics-Compliant Trajectory Diffusion</h3>
                             <p class="pub-summary">Payload-conditioned diffusion model for generating dynamic motions for robots handling up to 3× nominal payloads.</p>
                             <p class="authors">Anuj Pasricha, Joewie J. Koh, <span class="me">Jay Vakil</span>, Alessandro Roncone</p>
+                            <div class="pub-links">
+                                <button class="chip try" type="button" data-try="payload" aria-haspopup="dialog">Try demo</button>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="openx2024open">
                         <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch Open X-Embodiment" data-full="media/teaser_compressed.mp4">
                             <video muted loop playsinline preload="none" poster="media/web/rtx.webp" data-autoplay><source src="media/web/rtx.mp4" type="video/mp4"></video>
                         </button>
@@ -276,22 +310,28 @@
                             <h3><a href="https://robotics-transformer-x.github.io" target="_blank" rel="noopener">Open X-Embodiment: Robotic Learning Datasets and RT-X Models</a></h3>
                             <p class="pub-summary">Scaling robotic learning via the RT-X model and a massive cross-platform dataset of 60+ robots. The ‘ImageNet’ moment for robotics.</p>
                             <p class="authors">Open X-Embodiment Collaboration, including <span class="me">Jay Vakil</span></p>
-                            <div class="pub-links"><a class="chip" href="https://robotics-transformer-x.github.io" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <a class="chip" href="https://robotics-transformer-x.github.io" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="bharadhwaj2024roboagent">
                         <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch RoboAgent" data-full="media/big_banner.mp4">
                             <video muted loop playsinline preload="none" poster="media/web/roboagent.webp" data-autoplay><source src="media/web/roboagent.mp4" type="video/mp4"></video>
                         </button>
                         <div class="pub-body">
-                            <div class="pub-meta"><span class="venue">ICRA 2024</span><span class="award">NeurIPS 2023 Outstanding Presentation</span></div>
+                            <div class="pub-meta"><span class="venue">ICRA 2024</span><span class="award">NeurIPS 2023 Outstanding Presentation</span><span class="contribution">Equal contribution</span></div>
                             <h3><a href="https://robopen.github.io" target="_blank" rel="noopener">RoboAgent: Generalization and Efficiency in Robot Manipulation via Semantic Augmentations and Action Chunking</a></h3>
                             <p class="pub-summary">Universal robot learning with semantic augmentations. Teaching robots broadly generalizable skills through action chunking across 38+ tasks.</p>
                             <p class="authors">Homanga Bharadhwaj*, <span class="me">Jay Vakil</span>*, Mohit Sharma*, Abhinav Gupta, Shubham Tulsiani, Vikash Kumar</p>
-                            <div class="pub-links"><a class="chip" href="https://robopen.github.io" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <a class="chip" href="https://robopen.github.io" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="liu2024okrobot">
                         <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch OK-Robot" data-full="media/web/okrobot-hd.mp4">
                             <video muted loop playsinline preload="none" poster="media/web/okrobot.webp" data-autoplay><source src="media/web/okrobot.mp4" type="video/mp4"></video>
                         </button>
@@ -300,34 +340,43 @@
                             <h3><a href="https://ok-robot.github.io/" target="_blank" rel="noopener">OK-Robot: What Really Matters in Integrating Open-Knowledge Models for Robotics</a></h3>
                             <p class="pub-summary">A zero-shot system for open-vocabulary mobile manipulation. Integrating vision-language models with classical navigation primitives to handle messy environments.</p>
                             <p class="authors">Peiqi Liu*, Yaswanth Orru*, <span class="me">Jay Vakil</span>, Chris Paxton, Nur Muhammad “Mahi” Shafiullah†, Lerrel Pinto†</p>
-                            <div class="pub-links"><a class="chip" href="https://ok-robot.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <a class="chip" href="https://ok-robot.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="silwal2024study">
                         <a class="pub-media" href="https://pvrs-sim2real.github.io/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-fit="contain" data-bg="white">
                             <img src="media/web/pvrs.webp" alt="" loading="lazy" decoding="async" width="1100" height="477">
                         </a>
                         <div class="pub-body">
-                            <div class="pub-meta"><span class="venue">ICRA 2024</span></div>
+                            <div class="pub-meta"><span class="venue">ICRA 2024</span><span class="contribution">Equal contribution</span></div>
                             <h3><a href="https://pvrs-sim2real.github.io/" target="_blank" rel="noopener">What do we learn from a large-scale study of pre-trained visual representations in sim and real environments?</a></h3>
                             <p class="pub-summary">A large-scale study of pre-trained visual representations in sim and real environments to understand transfer efficacy.</p>
                             <p class="authors">Sneha Silwal*, Karmesh Yadav*, Tingfan Wu*, <span class="me">Jay Vakil</span>*, Arjun Majumdar*, Sergio Arnaud*, Claire Chen, Vincent-Pierre Berges, Dhruv Batra, Aravind Rajeswaran, Mrinal Kalakrishnan, Franziska Meier, Oleksandr Maksymets</p>
-                            <div class="pub-links"><a class="chip" href="https://pvrs-sim2real.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <a class="chip" href="https://pvrs-sim2real.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="yenamandra2024towards">
                         <a class="pub-media" href="https://homerobot.github.io/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-fit="contain" data-bg="white">
                             <img src="media/web/homerobot.webp" alt="" loading="lazy" decoding="async" width="960" height="503">
                         </a>
                         <div class="pub-body">
-                            <div class="pub-meta"><span class="venue">arXiv 2024</span></div>
+                            <div class="pub-meta"><span class="venue">arXiv 2024</span><span class="contribution">Equal contribution</span></div>
                             <h3><a href="https://homerobot.github.io/" target="_blank" rel="noopener">Towards Open-World Mobile Manipulation in Homes: Lessons from the NeurIPS 2023 HomeRobot Open Vocabulary Mobile Manipulation Challenge</a></h3>
                             <p class="pub-summary">Open-vocabulary mobile manipulation challenge. Benchmarking robot performance in novel home environments.</p>
                             <p class="authors" data-clamp>Sriram Yenamandra*, Arun Ramachandran*, Mukul Khanna*, Karmesh Yadav*, <span class="me">Jay Vakil</span>*, Andrew Melnik, Michael Büttner, Leon Harz, Lyon Brown, Gora Chand Nandi, Arjun PS, Gaurav Kumar Yadav, Rahul Kala, Robert Haschke, Yang Luo, Jinxin Zhu, Yansen Han, Bingyi Lu, Xuan Gu, Qinyuan Liu, Yaping Zhao, Qiting Ye, Chenxiao Dou, Yansong Chua, Volodymyr Kuzma, Vladyslav Humennyy, Ruslan Partsey, Jonathan Francis, Devendra Singh Chaplot, Gunjan Chhablani, Alexander Clegg, Theophile Gervet, Vidhi Jain, Ram Ramrakhya, Andrew Szot, Austin Wang, Tsung-Yen Yang, Aaron Edsinger, Charlie Kemp, Binit Shah, Zsolt Kira, Dhruv Batra, Roozbeh Mottaghi, Yonatan Bisk, Chris Paxton</p>
-                            <div class="pub-links"><a class="chip" href="https://homerobot.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <a class="chip" href="https://homerobot.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="majumdar2023where">
                         <a class="pub-media" href="https://eai-vc.github.io/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-fit="contain" data-bg="black">
                             <img src="media/web/vc1.webp" alt="" loading="lazy" decoding="async" width="720" height="720">
                         </a>
@@ -336,10 +385,13 @@
                             <h3><a href="https://eai-vc.github.io/" target="_blank" rel="noopener">Where are we in the search for an Artificial Visual Cortex for Embodied Intelligence?</a></h3>
                             <p class="pub-summary">Evaluating mid-level visual representations for robotic control tasks. Are we closer to an artificial visual cortex?</p>
                             <p class="authors" data-clamp>Arjun Majumdar, Karmesh Yadav, Sergio Arnaud, Yecheng Jason Ma, Claire Chen, Sneha Silwal, Aryan Jain, Vincent-Pierre Berges, Tingfan Wu, <span class="me">Jay Vakil</span>, Pieter Abbeel, Jitendra Malik, Dhruv Batra, Yixin Lin, Oleksandr Maksymets, Aravind Rajeswaran, Franziska Meier</p>
-                            <div class="pub-links"><a class="chip" href="https://eai-vc.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <a class="chip" href="https://eai-vc.github.io/" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="kumar2023robohive">
                         <a class="pub-media" href="https://sites.google.com/view/robohive/home" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-fit="contain" data-bg="white">
                             <img src="media/web/robohive.webp" alt="" loading="lazy" decoding="async" width="720" height="641">
                         </a>
@@ -348,10 +400,13 @@
                             <h3><a href="https://sites.google.com/view/robohive/home" target="_blank" rel="noopener">RoboHive: A Unified Framework for Robot Learning</a></h3>
                             <p class="pub-summary">A unified framework for robot learning and embodied AI research, offering diverse simulation environments.</p>
                             <p class="authors">Vikash Kumar, Rutav Shah, Gaoyue Zhou, Vincent Moens, Vittorio Caggiano, <span class="me">Jay Vakil</span>, Abhishek Gupta, Aravind Rajeswaran</p>
-                            <div class="pub-links"><a class="chip" href="https://sites.google.com/view/robohive/home" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <a class="chip" href="https://sites.google.com/view/robohive/home" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
-                    <article class="pub">
+                    <article class="pub" data-cite="parashar2023spatial">
                         <a class="pub-media" href="https://roboslap.github.io" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-fit="contain" data-bg="white">
                             <img src="media/web/slap.webp" alt="" loading="lazy" decoding="async" width="726" height="508">
                         </a>
@@ -360,7 +415,10 @@
                             <h3><a href="https://roboslap.github.io" target="_blank" rel="noopener">Spatial-Language Attention Policies for Efficient Robot Learning</a></h3>
                             <p class="pub-summary">Efficient robot learning using spatial-language attention mechanisms for manipulation tasks.</p>
                             <p class="authors">Priyam Parashar, Vidhi Jain, Xiaohan Zhang, <span class="me">Jay Vakil</span>, Sam Powers, Chris Paxton</p>
-                            <div class="pub-links"><a class="chip" href="https://roboslap.github.io" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+                            <div class="pub-links">
+                                <a class="chip" href="https://roboslap.github.io" target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                                <button type="button" class="chip" data-bib aria-haspopup="dialog">BibTeX</button>
+                            </div>
                         </div>
                     </article>
                 </div>
@@ -589,7 +647,40 @@
         </div>
     </dialog>
 
-    <script type="module" src="assets/js/site.js?v=6"></script>
+    <dialog class="playground" aria-label="Robot playground"></dialog>
+    <dialog class="citation" aria-label="BibTeX citation">
+        <div class="screening-bar">
+            <span class="label">BibTeX</span>
+            <button class="icon-btn" type="button" data-close aria-label="Close citation"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <textarea readonly aria-label="BibTeX entry" rows="10" spellcheck="false"></textarea>
+        <div class="citation-actions">
+            <span role="status"></span>
+            <button type="button" class="primary" data-copy>Copy BibTeX</button>
+        </div>
+    </dialog>
+    <dialog class="experiment" aria-labelledby="experiment-title">
+        <div class="screening-bar">
+            <span class="label">Interactive illustration</span>
+            <button class="icon-btn" type="button" data-close aria-label="Close illustration"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <h2 id="experiment-title"></h2>
+        <p data-intro></p>
+        <canvas width="1280" height="536" role="img"></canvas>
+        <div class="experiment-controls">
+            <label><span data-parameter></span><output></output>
+                <input type="range">
+            </label>
+            <div class="options" role="group"></div>
+            <div class="result">
+                <span role="status"></span>
+                <button type="button" class="primary" data-run></button>
+            </div>
+            <p class="model-note"></p>
+        </div>
+    </dialog>
+
+    <script type="module" src="assets/js/site.js?v=7"></script>
 </body>
 
 </html>

@@ -1,6 +1,6 @@
 // Site interactions: theme, navigation, lazy media, portrait swap, and the robot stage boot.
 
-import { mountSnow } from './snow.js';
+import { mountSnow } from './snow.js?v=7';
 
 const root = document.documentElement;
 const THEME_KEY = 'jdv-theme';
@@ -63,14 +63,29 @@ if (nav) {
 // Only play visible previews. Pause them while a full video is open.
 const player = document.querySelector('.screening');
 const previews = new Set();
+const hover = matchMedia('(hover: hover) and (pointer: fine)');
+const dialogs = [...document.querySelectorAll('dialog')];
+const papers = [...document.querySelectorAll('.pub')];
+let hovered, focused;
 function syncPreviews() {
+  const pause = document.hidden || dialogs.some(dialog => dialog.open);
   for (const video of previews) {
-    if (player?.open || document.hidden) video.pause();
+    const paper = video.closest('.pub');
+    if (pause || (paper && hover.matches && paper !== (hovered || focused))) video.pause();
     else video.play().catch(() => {});
   }
 }
 
 if (!reducedMotion) {
+  // Desktop visitors preview the paper they point to or focus. Touch screens
+  // keep the in-view behaviour, as do the climbing videos on the other page.
+  for (const paper of papers) {
+    paper.addEventListener('pointerenter', () => { hovered = paper; syncPreviews(); });
+    paper.addEventListener('pointerleave', () => { hovered = null; syncPreviews(); });
+    paper.addEventListener('focusin', () => { focused = paper; syncPreviews(); });
+    paper.addEventListener('focusout', () => { focused = null; syncPreviews(); });
+  }
+  hover.addEventListener('change', syncPreviews);
   const observer = new IntersectionObserver(entries => {
     for (const { target, intersectionRatio } of entries) {
       if (intersectionRatio >= 0.2) previews.add(target);
@@ -85,8 +100,20 @@ if (!reducedMotion) {
   document.addEventListener('visibilitychange', syncPreviews);
 }
 
+for (const dialog of dialogs) {
+  new MutationObserver(syncPreviews).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+}
+
 if (player) {
-  const buttons = [...document.querySelectorAll('button.pub-media')];
+  import('./publications.js').then(m => m.mountCitations(document.querySelector('.citation')));
+  import('./experiments.js').then(m => m.mountExperiments(document.querySelector('.experiment')));
+  const buttons = [...document.querySelectorAll('button.pub-media:not([data-try])')];
   const video = player.querySelector('video');
   const project = player.querySelector('[data-project]');
   const error = player.querySelector('[role="status"]');
@@ -118,18 +145,12 @@ if (player) {
   video.addEventListener('error', () => { if (player.open && video.error) error.hidden = false; });
   player.querySelector('[data-prev]').addEventListener('click', () => show(current - 1));
   player.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
-  player.querySelector('[data-close]').addEventListener('click', () => player.close());
   player.addEventListener('keydown', e => {
     if (e.target === video || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       show(current + (e.key === 'ArrowLeft' ? -1 : 1));
     }
-  });
-  player.addEventListener('click', e => {
-    if (e.target !== player) return;
-    const r = player.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) player.close();
   });
   player.addEventListener('close', () => {
     video.pause();
@@ -188,10 +209,10 @@ if (snow) mountSnow(snow, document.querySelector('.snow-toggle'));
 
 const stage = document.querySelector('[data-robot-stage]');
 if (stage) {
-  import('./robots.js?v=6').then(m => m.mountRobots(stage.parentElement));
+  import('./robots.js?v=7').then(m => m.mountRobots(stage.parentElement));
   const boot = () => {
     stage.dataset.state = 'loading';
-    import('./fr3-viewer.js?v=6')
+    import('./fr3-viewer.js?v=7')
       .then((m) => m.mountRobotStage(stage))
       .catch((err) => {
         console.error('[fr3] could not load the viewer', err);

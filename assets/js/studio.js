@@ -140,3 +140,50 @@ const GRID_FRAG = /* glsl */ `
     #include <colorspace_fragment>
   }
 `;
+
+// Gift wrap changes only the surface. Collisions, grip and mass stay the same.
+export function wrapBlocks(blocks) {
+  const originals = blocks.map(block => block.material);
+  let wrapped = false, gifts;
+  return enabled => {
+    if (wrapped === enabled) return;
+    wrapped = enabled;
+    if (!gifts) gifts = originals.map((material, index) => {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 128;
+      const c = tile.getContext('2d');
+      const paper = blocks.length === 3 ? ['#f06427', '#158abc', '#dfa718'] : ['#c91e35', '#087458', '#2447b0', '#7b1a37'];
+      c.fillStyle = paper[index];
+      c.fillRect(0, 0, 128, 128);
+      c.fillStyle = '#fff8d9';
+      for (let x = 16; x < 128; x += 32) {
+        for (let y = 16; y < 128; y += 32) c.fillRect(x - 2, y - 2, 4, 4);
+      }
+      for (let i = 0; i < 2; i++) {
+        c.fillStyle = '#ffca53';
+        c.fillRect(53, 0, 22, 128);
+        c.fillStyle = '#fff0b8';
+        c.fillRect(56, 0, 2, 128);
+        c.fillRect(70, 0, 2, 128);
+        c.translate(128, 0);
+        c.rotate(Math.PI / 2);
+      }
+      const gift = material.clone();
+      gift.color.set(0xffffff);
+      gift.map = new THREE.CanvasTexture(tile);
+      gift.map.colorSpace = THREE.SRGBColorSpace;
+      return gift;
+    });
+    blocks.forEach((block, i) => { block.material = (enabled ? gifts : originals)[i]; });
+  };
+}
+
+export function celebrate(canvas, camera, block) {
+  const hero = canvas.closest('[data-gifts]');
+  if (!hero || !block) return;
+  const point = block.getWorldPosition(new THREE.Vector3()).project(camera);
+  const bounds = canvas.getBoundingClientRect(), parent = hero.getBoundingClientRect();
+  const x = bounds.left - parent.left + bounds.width * (1 + point.x) / 2;
+  const y = bounds.top - parent.top + bounds.height * (1 - point.y) / 2;
+  hero.dispatchEvent(new CustomEvent('flurry', { detail: { x, y } }));
+}

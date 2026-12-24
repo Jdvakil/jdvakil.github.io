@@ -11,9 +11,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createStudio, reflectBase } from './studio.js';
+import { createStudio, reflectBase, wrapBlocks, celebrate } from './studio.js?v=7';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { FrankaSim } from './fr3-sim.js';
+import { FrankaSim } from './fr3-sim.js?v=7';
 import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js?v=6';
 
 const MESHES = ['link0', 'link1', 'link2', 'link3', 'link4', 'link5', 'link6', 'link7', 'hand', 'finger'].map((n) => `meshes/${n}.stl`);
@@ -22,8 +22,7 @@ const IDLE_MS = 6000; // hand control back to the autopilot after this long
 const HOME_VIEW = { az: 1.08, el: 0.3 };
 const BLOCK_COLORS = [0xff5a1f, 0xe8b53a, 0x3f6fd8, 0x26282c];
 const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Visitors can only drive the robot on a large screen with a mouse or trackpad. Phones and
-// tablets get a hands-off autopilot demo so scrolling past it never grabs a block by accident.
+// Touch input is reserved for the playground so scrolling past the hero stays easy.
 const INTERACTIVE = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
 
 // MuJoCo is Z-up; three.js is Y-up. All MuJoCo-space objects live under a group rotated
@@ -58,8 +57,10 @@ export class RobotStage {
     this.running = false;
     this.visible = false;
     this.cam = { ...HOME_VIEW, dist: 3.1, target: [0.27, 0.0, 0.35], vaz: 0, vel: 0 };
-    this.setInteractive(INTERACTIVE.matches);
-    INTERACTIVE.addEventListener('change', (e) => this.setInteractive(e.matches));
+    const syncInput = () => this.setInteractive(INTERACTIVE.matches || this.hero.hasAttribute('data-expanded'));
+    syncInput();
+    INTERACTIVE.addEventListener('change', syncInput);
+    new MutationObserver(syncInput).observe(this.hero, { attributes: true, attributeFilter: ['data-expanded'] });
     this.intro = 0;
   }
 
@@ -175,6 +176,7 @@ export class RobotStage {
       return mesh;
     });
 
+    this.wrap = wrapBlocks(this.blockMeshes);
     this.buildMarkers();
     this.applyTheme();
     this.resize();
@@ -236,6 +238,13 @@ export class RobotStage {
     this.hero.addEventListener('pointermove', (e) => this.onMove(e));
     this.hero.addEventListener('pointerleave', () => { if (this.interactive) { this.sim.clearHover(); this.hoverHit(null); } });
     c.addEventListener('dblclick', () => { if (this.interactive) this.resetView(); });
+    this.hero.querySelectorAll('[data-formation]').forEach((button) => {
+      button.addEventListener('click', () => {
+        this.cancelPress();
+        this.sim.startFormation(button.dataset.formation);
+        this.resetView();
+      });
+    });
     this.hero.querySelectorAll('[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!this.root.hidden && btn.dataset.action === 'reset') {
@@ -285,8 +294,9 @@ export class RobotStage {
 
   onMove(e) {
     if (!this.interactive || this.root.hidden) return;
-    this.userActive();
     const p = this.press;
+    if (!p && this.hero.hasAttribute('data-expanded')) return;
+    this.userActive();
     if (p && e.pointerId === p.id) {
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       if (!p.moved && Math.hypot(dx, dy) > 6) this.beginDrag(p);
@@ -419,10 +429,17 @@ export class RobotStage {
     const sim = this.sim;
     if (!REDUCED_MOTION && sim.mode === 'manual' && !sim.task && !this.press && now - this.lastUser > IDLE_MS) sim.setAuto(true);
     sim.tick(dt);
+    this.wrap(this.hero.hasAttribute('data-gifts'));
     this.syncBodies(dt);
     this.updateMarkers(dt);
     this.updateCamera(dt);
     this.renderer.render(this.scene, this.camera);
+    if (sim.lastEvent !== this.lastEvent) {
+      this.lastEvent = sim.lastEvent;
+      if (this.lastEvent?.type === 'placed') {
+        celebrate(this.canvas, this.camera, this.blockMeshes[this.lastEvent.block]);
+      }
+    }
     // Keep the still visible until the first WebGL frame actually exists.
     if (this.root.dataset.state !== 'ready') this.setState('ready');
     this.adapt(dt);
