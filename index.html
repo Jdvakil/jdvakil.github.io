@@ -22,7 +22,7 @@
     <meta name="description"
         content="Jay Vakil is a Computer Science PhD student at the University of Colorado Boulder working on robot learning, mobile manipulation, and embodied AI. Previously a Robotics Research Engineer at Meta AI (FAIR).">
     <meta name="keywords" content="Jay Vakil, robotics, robot learning, mobile manipulation, embodied AI, CU Boulder, Meta AI, FAIR">
-    <meta name="theme-color" content="#09121f">
+    <meta name="theme-color" content="#000000">
     <link rel="canonical" href="https://jdvakil.github.io/">
     <link rel="icon" href="assets/favicon.png?v=2" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
@@ -48,7 +48,7 @@
             d.classList.add('js');
             try { t = localStorage.getItem('jdv-theme'); } catch (e) { }
             if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
-            d.setAttribute('data-theme-resolved', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+            d.setAttribute('data-theme-resolved', t === 'light' ? 'light' : 'dark');
         })();
     </script>
 
@@ -56,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
-    <link rel="stylesheet" href="assets/css/site.css?v=3">
+    <link rel="stylesheet" href="assets/css/site.css?v=4">
 
     <!-- Third-party modules are pinned to exact versions and verified by hash (SRI). If a CDN
          ever served a modified file, the browser refuses to run it. -->
@@ -211,17 +211,20 @@
                         <span class="loader-bar"><i></i></span>
                     </div>
                 </div>
-                <button class="robot-demo" type="button" hidden></button>
+                <div class="robot-demo" hidden>
+                    <canvas tabindex="0" aria-describedby="robot-hint"></canvas>
+                    <div class="stage-loader" role="status"><span class="label"></span></div>
+                </div>
                 <div class="robot-controls">
                     <div class="robot-picker" role="group" aria-label="Choose a robot">
                         <button type="button" data-model="arm" aria-pressed="true">Franka FR3</button>
-                        <button type="button" data-model="dog" aria-pressed="false">Quadruped</button>
-                        <button type="button" data-model="rover" aria-pressed="false">Rover</button>
+                        <button type="button" data-model="spot" aria-pressed="false">Spot</button>
+                        <button type="button" data-model="stretch" aria-pressed="false">Stretch</button>
                     </div>
                     <button class="icon-btn reset" type="button" data-action="reset" hidden aria-label="Reset the simulation" title="Reset Franka">
                         <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>
                     </button>
-                    <p class="robot-hint" aria-live="polite"></p>
+                    <p class="robot-hint" id="robot-hint" aria-live="polite"></p>
                 </div>
             </div>
         </section>
@@ -564,16 +567,17 @@
                 </p>
             </div>
             <div class="footer-note">
-                <p>The Franka Research 3 runs live in your browser using
+                <p>The Franka Research 3, Boston Dynamics Spot, and Hello Robot Stretch 2 run in your browser using
                     <a href="https://mujoco.org" target="_blank" rel="noopener">MuJoCo</a> 3.14 and
                     <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>. Robot models from
-                    <a href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noopener">MuJoCo Menagerie</a> (Apache-2.0).</p>
+                    <a href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noopener">MuJoCo Menagerie</a> (<a href="assets/fr3/LICENSE-franka_fr3">Franka</a>,
+                    <a href="assets/robots/LICENSE-spot">Spot</a>, <a href="assets/robots/LICENSE-stretch">Stretch</a>).</p>
                 <p>© 2026 Jay Vakil</p>
             </div>
         </div>
     </footer>
 
-    <script type="module" src="assets/js/site.js?v=3"></script>
+    <script type="module" src="assets/js/site.js?v=4"></script>
 </body>
 
 </html>

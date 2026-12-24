@@ -17,7 +17,7 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Bouldering — Jay Vakil</title>
     <meta name="description" content="Jay Vakil — bouldering reels.">
-    <meta name="theme-color" content="#09121f">
+    <meta name="theme-color" content="#000000">
     <link rel="icon" href="assets/favicon.png?v=2" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 
@@ -35,14 +35,14 @@
             d.classList.add('js');
             try { t = localStorage.getItem('jdv-theme'); } catch (e) { }
             if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
-            d.setAttribute('data-theme-resolved', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+            d.setAttribute('data-theme-resolved', t === 'light' ? 'light' : 'dark');
         })();
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
-    <link rel="stylesheet" href="assets/css/site.css?v=3">
+    <link rel="stylesheet" href="assets/css/site.css?v=4">
     <style>
         .climb-hero {
             position: relative;
@@ -215,7 +215,7 @@
         <video controls playsinline></video>
     </div>
 
-    <script type="module" src="assets/js/site.js?v=3"></script>
+    <script type="module" src="assets/js/site.js?v=4"></script>
     <script>
         (function () {
             var box = document.querySelector('.lightbox');

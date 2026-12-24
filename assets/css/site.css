@@ -1,21 +1,21 @@
 /* ==========================================================================
    Jay Vakil — site styles
-   Dark by default (follows the OS until the visitor picks a theme).
+   Black by default, with a saved light theme option.
    ========================================================================== */
 
 :root {
   color-scheme: dark;
-  --bg: #09121f;
-  --bg-raised: #101e2d;
-  --fg: #f3f8ff;
-  --fg-2: #b5c4d6;
-  --fg-3: #92a5bd;
+  --bg: #000000;
+  --bg-raised: #111111;
+  --fg: #f5f5f5;
+  --fg-2: #bcbcbc;
+  --fg-3: #969696;
   --line: rgb(255 255 255 / 0.08);
   --line-2: rgb(255 255 255 / 0.15);
   --accent: #78cff9;
   --accent-text: #8bdbff;
-  --glow: rgb(81 167 238 / 0.18);
-  --media-bg: #122031;
+  --glow: transparent;
+  --media-bg: #161616;
 
   /* Read by the robot viewer (assets/js/fr3-viewer.js). */
   --stage-grid: 255 255 255;
@@ -30,29 +30,9 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    color-scheme: light;
-    --bg: #f4f8fc;
-    --bg-raised: #ffffff;
-    --fg: #112238;
-    --fg-2: #405570;
-    --fg-3: #596b82;
-    --line: rgb(0 0 0 / 0.08);
-    --line-2: rgb(0 0 0 / 0.15);
-    --accent: #0977ae;
-    --accent-text: #036597;
-    --glow: rgb(121 190 242 / 0.26);
-    --media-bg: #e5edf5;
-    --stage-grid: 0 0 0;
-    --stage-grid-alpha: 0.11;
-    --stage-shadow: 0.22;
-  }
-}
-
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f8fc;
+  --bg: #fafafa;
   --bg-raised: #ffffff;
   --fg: #112238;
   --fg-2: #405570;
@@ -61,7 +41,7 @@
   --line-2: rgb(0 0 0 / 0.15);
   --accent: #0977ae;
   --accent-text: #036597;
-  --glow: rgb(121 190 242 / 0.26);
+  --glow: rgb(0 0 0 / 0.05);
   --media-bg: #e5edf5;
   --stage-grid: 0 0 0;
   --stage-grid-alpha: 0.11;
@@ -235,13 +215,24 @@ button { font: inherit; color: inherit; }
 .hero-links .social .icon { width: 17px; height: 17px; color: var(--fg-2); }
 .hero-links a:hover .icon { color: var(--accent-text); }
 
-/* Robot selector and interactive illustrations */
+/* Robot selector and mobile robot workspace */
 .robot-demo {
   position: absolute; left: var(--center); top: 46%; transform: translate(-50%, -50%);
-  width: min(46%, 580px); height: 70%; border: 0; background: none; padding: 0;
-  cursor: pointer; touch-action: pan-y; color: var(--fg-3);
+  width: min(48%, 620px); height: 70%;
 }
-.robot-demo svg { width: 100%; height: 100%; }
+.robot-demo canvas { width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.robot-demo canvas:active { cursor: grabbing; }
+.robot-demo:not([data-state='ready']) canvas, .robot-demo[data-state='ready'] .stage-loader,
+.stage[data-state='error'] .loader-bar { display: none; }
+/* Use a local render of the same task while the 3D assets load or if WebGL fails. */
+.studio[data-robot='spot'] .robot-demo:not([data-state='ready']) {
+  background: url('../robots/spot.png') center / contain no-repeat;
+}
+.studio[data-robot='stretch'] .robot-demo:not([data-state='ready']) {
+  background: url('../robots/stretch.png') center / contain no-repeat;
+}
+.robot-demo .stage-loader { left: 50%; top: auto; bottom: -12px; width: 100%; transform: translateX(-50%); }
+.robot-demo[data-state='error'] .stage-loader { display: none; }
 .robot-controls {
   position: absolute; left: var(--center); bottom: 5%; transform: translateX(-50%);
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
@@ -259,8 +250,7 @@ button { font: inherit; color: inherit; }
 }
 .robot-picker button:hover { color: var(--fg); background: var(--line); }
 .robot-picker button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
-.robot-picker button:disabled { opacity: 0.55; cursor: default; }
-.reset { position: absolute; top: 2px; left: calc(50% + 158px); background: var(--bg); }
+.reset { background: var(--bg); }
 .robot-hint { flex-basis: 100%; min-height: 1.5em; text-align: center; color: var(--fg-3); font-size: 13px; }
 
 /* ------------------------------------------------------------- sections -- */
@@ -417,6 +407,7 @@ a.chip:hover { color: var(--fg); border-color: var(--fg-3); }
   .studio { position: relative; inset: auto; height: clamp(390px, 100vw, 530px); --center: 50%; }
   .robot-demo { width: min(96%, 540px); top: 41%; }
   .robot-controls { width: 100%; bottom: 18px; }
+  .robot-picker button { padding-inline: 12px; }
 
   .pub { grid-template-columns: 1fr; gap: 16px; }
   .pub-media { max-width: 520px; }

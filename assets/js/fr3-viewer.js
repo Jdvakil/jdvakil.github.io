@@ -14,13 +14,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { FrankaSim } from './fr3-sim.js';
+import { loadMuJoCo, fetchBytes, WASM_BYTES } from './mujoco-runtime.js';
 
-const MUJOCO_VERSION = '3.14.0';
-const MUJOCO_CDN = `https://cdn.jsdelivr.net/npm/@mujoco/mujoco@${MUJOCO_VERSION}/`;
-const WASM_BYTES = 10313475; // uncompressed mujoco.wasm, only used for the progress bar
-// SHA-384 of the official @mujoco/mujoco 3.14.0 mujoco.wasm. The binary is checked before it
-// is compiled, so a tampered download is rejected (mujoco.js itself is pinned in the import map).
-const WASM_SHA384 = 'yUuo1e5vsKVdwGK/50EAcmLctW+k7cc1irF9hGZ4/wkx0INyHkL7ipP3vqg09Pg1';
 const GLB_BYTES = 930364;
 const MESHES = ['link0', 'link1', 'link2', 'link3', 'link4', 'link5', 'link6', 'link7', 'hand', 'finger'].map((n) => `meshes/${n}.stl`);
 const ASSET_BASE = new URL('../fr3/', import.meta.url);
@@ -36,34 +31,6 @@ const INTERACTIVE = matchMedia('(min-width: 901px) and (hover: hover) and (point
 // -90 deg about X, so (x, y, z)_mj -> (x, z, -y)_three.
 const toThree = (p, out = new THREE.Vector3()) => out.set(p[0], p[2], -p[1]);
 const toMj = (v) => [v.x, -v.z, v.y];
-
-async function verifySha384(bytes, expected) {
-  if (!crypto.subtle) throw new Error('crypto.subtle unavailable (needs HTTPS)');
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-384', bytes));
-  let bin = '';
-  for (const b of digest) bin += String.fromCharCode(b);
-  if (btoa(bin) !== expected) throw new Error('mujoco.wasm failed its integrity check');
-}
-
-async function fetchBytes(url, onChunk) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  if (!onChunk || !res.body) return new Uint8Array(await res.arrayBuffer());
-  const reader = res.body.getReader();
-  const chunks = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    size += value.length;
-    onChunk(value.length);
-  }
-  const out = new Uint8Array(size);
-  let offset = 0;
-  for (const c of chunks) { out.set(c, offset); offset += c.length; }
-  return out;
-}
 
 function robotMaterials() {
   const physical = (color, extra = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.32, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.28, ...extra });
@@ -159,15 +126,12 @@ export class RobotStage {
     this.setState('loading');
     let got = 0;
     const onChunk = (n) => { got += n; this.setProgress(Math.min(0.97, got / (WASM_BYTES + GLB_BYTES))); };
-    const [mjModule, wasm, glb, xml, meshes] = await Promise.all([
-      import(`${MUJOCO_CDN}mujoco.js`),
-      fetchBytes(`${MUJOCO_CDN}mujoco.wasm`, onChunk),
+    const [mj, glb, xml, meshes] = await Promise.all([
+      loadMuJoCo(onChunk),
       fetchBytes(new URL('fr3.glb', ASSET_BASE), onChunk),
       fetch(new URL('scene.xml', ASSET_BASE)).then((r) => r.text()),
       Promise.all(MESHES.map((m) => fetchBytes(new URL(m, ASSET_BASE)))),
     ]);
-    await verifySha384(wasm, WASM_SHA384);
-    const mj = await mjModule.default({ wasmBinary: wasm });
     this.sim = new FrankaSim(mj, xml, new Map(MESHES.map((m, i) => [m, meshes[i]])));
     this.sim.onTeleport = (i) => { this.blockMeshes[i].userData.pop = 0; };
     if (REDUCED_MOTION) this.sim.setAuto(false);
@@ -374,7 +338,7 @@ export class RobotStage {
     c.addEventListener('dblclick', () => { if (this.interactive) this.resetView(); });
     this.hero.querySelectorAll('[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (btn.dataset.action === 'reset') {
+        if (!this.root.hidden && btn.dataset.action === 'reset') {
           this.sim.reset();
           this.resetView();
           if (REDUCED_MOTION) this.sim.setAuto(false);
@@ -527,7 +491,6 @@ export class RobotStage {
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.kick(); }, { threshold: 0.01 }).observe(this.root);
     document.addEventListener('visibilitychange', () => this.kick());
     new MutationObserver(() => this.applyTheme()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.applyTheme());
   }
 
   start() {

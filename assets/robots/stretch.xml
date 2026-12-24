@@ -1,0 +1,120 @@
+<mujoco model="stretch">
+  <compiler angle="radian" />
+  <option timestep=".002" cone="elliptic" impratio="100" integrator="implicitfast" />
+  <default>
+    <joint armature="10" />
+  </default>
+  <worldbody>
+    <body name="base_link" pos="0 0 0" quat="1 0 0 0">
+      <inertial mass="15" pos="-0.1080575735 0.001727525932 0.09253103341" quat="0.4934094543 0.4946308858 -0.505268156 0.5065486035" diaginertia="0.2286275027 0.1381520732 0.1320525031" />
+      <freejoint />
+      <body name="link_mast" pos="-0.067 0.135 0.0284" quat="0.7071067812 0.7071067812 0 0">
+        <inertial mass="1.8285" pos="4.172070405e-19 0.7075000107 1.815917478e-20" quat="0.7071067812 0.7071067812 0 0" diaginertia="0.2518181569 0.2518181569 0.0004254745317" />
+      </body>
+      <body name="link_head" pos="-0.067 0.134995 1.3584" quat="-0.7071067812 0 0 0.7071067812">
+        <inertial mass="0.8330272367" pos="0.04060257174 0.03996450893 0.03124785802" quat="-0.1615405249 0.6914951222 0.1567234091 0.6864232862" diaginertia="0.00327885383 0.002710999671 0.0007922807291" />
+      </body>
+      <body name="link_aruco_right_base" pos="-0.0015028 -0.130497 0.159748" quat="0.7071067812 0 0 -0.7071067812">
+        <inertial mass="3.6e-06" pos="7.300384974e-21 8.760461969e-20 -0.0001250000059" quat="0.5 0.5 -0.5 0.5" diaginertia="2.173064043e-09 1.086587966e-09 1.086587966e-09" />
+      </body>
+      <body name="link_aruco_left_base" pos="-0.0015028 0.130497 0.159748" quat="0.7071067812 0 0 -0.7071067812">
+        <inertial mass="3.6e-06" pos="7.300384974e-21 8.760461969e-20 -0.0001250000059" quat="0.5 0.5 -0.5 0.5" diaginertia="2.173064043e-09 1.086587966e-09 1.086587966e-09" />
+      </body>
+      <body name="laser" pos="0.004 0 0.1664" quat="0 0 0 1">
+        <inertial mass="0.24" pos="-5.140597413e-19 -2.176462614e-20 -0.0007513812768" quat="0.5 0.5 -0.5 0.5" diaginertia="0.000146570109 8.087759391e-05 8.087812791e-05" />
+      </body>
+      <body name="link_right_wheel" pos="0 -0.17035 0.0508" quat="0.7071067812 -0.7071067812 0 0">
+        <inertial mass="0.15" pos="-6.06224225e-09 -2.77412876e-09 0.01270000082" quat="0.5 0.5 -0.5 0.5" diaginertia="0.0002052195147 0.0001077308748 0.0001077307391" />
+        <joint name="joint_right_wheel" type="hinge" pos="0 0 0" axis="0 0 -1" />
+      </body>
+      <body name="link_left_wheel" pos="0 0.17035 0.0508" quat="0.7071067812 -0.7071067812 0 0">
+        <inertial mass="0.15" pos="2.77412876e-09 6.06224225e-09 -0.01270000082" quat="0.5 0.5 -0.5 0.5" diaginertia="0.0002052195147 0.0001077307391 0.0001077308748" />
+        <joint name="joint_left_wheel" type="hinge" pos="0 0 0" axis="0 0 -1" />
+      </body>
+      <body name="link_lift" pos="-0.104385 0.134999 0.695" quat="0.7071067812 0 0 0.7071067812">
+        <inertial mass="3" pos="-0.02979253126 0.03579792771 0.006475277557" quat="0.1367443103 0.4405297906 -0.5366002766 0.7066078406" diaginertia="0.0167101946 0.0154820727 0.005840822257" />
+        <joint name="joint_lift" type="slide" pos="0 0 0" axis="0 0 1" range="-0.5 0.6" />
+        <body name="link_arm_l4" pos="0 0 0" quat="1 0 0 0">
+          <inertial mass="0.168095" pos="-0.1375815559 -4.482778987e-19 -7.537898215e-20" quat="0.5 0.5 -0.5 -0.5" diaginertia="0.0004279432258 0.0004279432258 6.603641926e-05" />
+          <body name="link_arm_l3" pos="-0.2677 0 0" quat="0.5 0.5 -0.5 -0.5">
+            <inertial mass="0.162893" pos="-1.314975848e-19 1.924197937e-19 -0.1192735118" quat="1 0 0 0" diaginertia="0.0004249339176 0.0004249339176 5.32053029e-05" />
+            <joint name="joint_arm_l3" type="slide" pos="0 0 0" axis="0 0 1" range="0 0.13" />
+            <body name="link_arm_l2" pos="0 0 0.013" quat="1 0 0 0">
+              <inertial mass="0.157139" pos="-2.69384212e-19 2.02038159e-19 -0.1194342878" quat="1 0 0 0" diaginertia="0.0004065482196 0.0004065482196 4.186766531e-05" />
+              <joint name="joint_arm_l2" type="slide" pos="0 0 0" axis="0 0 1" range="0 0.13" />
+              <body name="link_arm_l1" pos="0 0 0.013" quat="1 0 0 0">
+                <inertial mass="0.151382" pos="0 -4.2286429e-20 -0.1196352093" quat="1 0 0 0" diaginertia="0.0003891642435 0.0003891642435 3.212677729e-05" />
+                <joint name="joint_arm_l1" type="slide" pos="0 0 0" axis="0 0 1" range="0 0.13" />
+                <body name="link_arm_l0" pos="0 0 -0.01375" quat="1 0 0 0">
+                  <inertial mass="0.28501" pos="-2.692172678e-09 2.692172678e-09 -0.09513352777" quat="1 0 0 0" diaginertia="0.0007044257557 0.0007044257557 4.692434061e-05" />
+                  <joint name="joint_arm_l0" type="slide" pos="0 0 0" axis="0 0 1" range="0 0.13" />
+                  <body name="link_aruco_top_wrist" pos="0.04725 0.029285 0" quat="0 0 0.7071067812 0.7071067812">
+                    <inertial mass="3.6e-06" pos="-9.44512587e-20 -1.743715545e-19 -0.0001250000059" quat="0.5 0.5 -0.5 0.5" diaginertia="5.442912316e-10 2.722012663e-10 2.722012663e-10" />
+                  </body>
+                  <body name="link_aruco_inner_wrist" pos="0.04725 -0.0119 -0.02725" quat="0 0 1 0">
+                    <inertial mass="3.6e-06" pos="-1.743715545e-19 9.44512587e-20 -0.0001250000059" quat="0.5 0.5 -0.5 0.5" diaginertia="5.442912316e-10 2.722012663e-10 2.722012663e-10" />
+                  </body>
+                  <body name="link_wrist_yaw" pos="0.083 -0.03075 0" quat="0.7071067812 0.7071067812 0 0">
+                    <inertial mass="0.142377" pos="-0.008054328485 0.02655286358 0.04484795208" quat="-0.3047935368 -0.5594480377 -0.6024970011 0.4807454177" diaginertia="0.00023046796 0.0002156754019 4.340192896e-05" />
+                    <joint name="joint_wrist_yaw" type="hinge" pos="0 0 0" axis="0 0 -1" range="-1.75 4" />
+                    <body name="link_gripper_slider" pos="0 0.047231 0.04679" quat="0.1830129055 -0.6830166473 -0.6830086473 -0.1830129055">
+                      <inertial mass="0.05" pos="0 0 0" quat="1 0 0 0" diaginertia="8.333333333e-07 1.541666667e-05 1.541666667e-05" />
+                      <joint name="joint_gripper_slide" type="slide" pos="0 0 0" axis="1 0 0" range="-0.005 0.04" />
+                      <body name="link_gripper_finger_left" pos="0 0.0101513 0" quat="1 0 0 0">
+                        <inertial mass="0.0378216" pos="0.1083966527 0.005855393032 -5.396944474e-08" quat="0.4747280277 0.4747280277 0.5240546725 0.5240546725" diaginertia="9.78625696e-05 9.774559864e-05 5.765892225e-07" />
+                        <joint name="joint_gripper_finger_left_open" type="hinge" pos="0 0 0" axis="0 0 1" range="-0.6 0.6" />
+                        <body name="rubber_tip_left" pos="0.171099 0.014912 0" quat="0.7071067812 0.7071067812 0 0">
+                          <inertial mass="0.005" pos="-8.445449771e-08 -9.801390953e-08 0.01036839619" quat="0.5 0.5 -0.5 0.5" diaginertia="7.856472834e-07 4.480962513e-07 4.480965241e-07" />
+                          <joint name="rubber_left_x" type="hinge" pos="0 0 0" axis="1 0 0" />
+                          <joint name="rubber_left_y" type="hinge" pos="0 0 0" axis="0 1 0" />
+                          <geom type="box" pos="0 0 .012" size=".015 .015 .005" friction="2 .01 .001" condim="4" solref=".006 1" />
+                        </body>
+                      </body>
+                      <body name="link_gripper_finger_right" pos="0 -0.0100487 0" quat="0 0 -1 0">
+                        <inertial mass="0.0378216" pos="-0.1083966527 -0.005855393032 -5.396944474e-08" quat="0.4747280277 0.4747280277 0.5240546725 0.5240546725" diaginertia="9.78625696e-05 9.774559864e-05 5.765892225e-07" />
+                        <joint name="joint_gripper_finger_right_open" type="hinge" pos="0 0 0" axis="0 0 1" range="-0.6 0.6" />
+                        <body name="rubber_tip_right" pos="-0.171099 -0.014912 0" quat="0.7071067812 -0.7071067812 0 0">
+                          <inertial mass="0.005" pos="8.445449771e-08 9.801390953e-08 0.01036839619" quat="0.5 0.5 -0.5 0.5" diaginertia="7.856472834e-07 4.480962513e-07 4.480965241e-07" />
+                          <joint name="rubber_right_x" type="hinge" pos="0 0 0" axis="1 0 0" />
+                          <joint name="rubber_right_y" type="hinge" pos="0 0 0" axis="0 1 0" />
+                          <geom type="box" pos="0 0 .012" size=".015 .015 .005" friction="2 .01 .001" condim="4" solref=".006 1" />
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="link_aruco_shoulder" pos="-0.0133769 0.0558541 0.0865" quat="1 0 0 0">
+          <inertial mass="3.6e-06" pos="-4.517787738e-20 1.169761471e-19 -0.0001250000059" quat="0.5 0.5 -0.5 0.5" diaginertia="9.671799869e-10 4.836457895e-10 4.836457895e-10" />
+        </body>
+      </body>
+      <body name="link_head_pan" pos="0.00610002 0 1.3552" quat="-1 0 0 0">
+        <inertial mass="0.127376" pos="-0.0003713599629 0.008691000374 -0.002694394113" quat="0.9680582235 0.2084353844 -0.0200286336 0.1379014872" diaginertia="9.704257516e-05 9.656901259e-05 1.344479041e-05" />
+        <joint name="joint_head_pan" type="hinge" pos="0 0 0" axis="0 0 1" range="-3.9 1.5" />
+        <body name="link_head_tilt" pos="-0.0013 0.0277625 -0.0533108" quat="0.7071067812 0.7071067812 0 0">
+          <inertial mass="0.262217" pos="0.01538563051 -0.02515119181 0.03157309418" quat="0.4880866208 0.496992774 -0.5001066948 0.5144540085" diaginertia="0.0003583088193 0.0003320964753 0.0001736312844" />
+          <joint name="joint_head_tilt" type="hinge" pos="0 0 0" axis="0 0 1" range="-1.53 0.79" />
+          <body name="realsense" pos="0.0406 0.0053 0.0307" quat="1 0 0 0" />
+        </body>
+      </body>
+    </body>
+    <geom type="plane" size="2 2 .1" />
+    <geom name="stand0" type="box" pos="-0.295 -0.67 0.19" size="0.38 0.16 0.19" />
+    <geom name="stand1" type="box" pos="0.425 -0.775 0.325" size="0.18 0.16 0.325" />
+    <body name="cube0" pos="-0.535 -0.67 0.43">
+      <freejoint />
+      <geom type="box" size=".05 .05 .05" mass=".09" solref=".006 1" />
+    </body>
+    <body name="cube1" pos="-0.295 -0.67 0.43">
+      <freejoint />
+      <geom type="box" size=".05 .05 .05" mass=".09" solref=".006 1" />
+    </body>
+    <body name="cube2" pos="-0.055 -0.67 0.43">
+      <freejoint />
+      <geom type="box" size=".05 .05 .05" mass=".09" solref=".006 1" />
+    </body>
+  </worldbody>
+</mujoco>

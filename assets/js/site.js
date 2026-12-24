@@ -5,7 +5,6 @@ import { mountSnow } from './snow.js';
 const root = document.documentElement;
 const THEME_KEY = 'jdv-theme';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const prefersLight = matchMedia('(prefers-color-scheme: light)');
 
 /* ------------------------------------------------------------------ theme */
 
@@ -13,14 +12,14 @@ const themeButton = document.querySelector('.theme-toggle');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function resolvedTheme() {
-  return root.dataset.theme || (prefersLight.matches ? 'light' : 'dark');
+  return root.dataset.theme || 'dark';
 }
 
 function syncTheme() {
   const theme = resolvedTheme();
   root.dataset.themeResolved = theme;
   if (themeButton) themeButton.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-  if (themeColor) themeColor.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#09121f');
+  if (themeColor) themeColor.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#000000');
 }
 
 themeButton?.addEventListener('click', () => {
@@ -28,7 +27,6 @@ themeButton?.addEventListener('click', () => {
   try { localStorage.setItem(THEME_KEY, root.dataset.theme); } catch { /* private mode */ }
   syncTheme();
 });
-prefersLight.addEventListener('change', syncTheme);
 syncTheme();
 
 /* -------------------------------------------------------------------- nav */
@@ -126,10 +124,10 @@ if (snow) mountSnow(snow, document.querySelector('.snow-toggle'));
 
 const stage = document.querySelector('[data-robot-stage]');
 if (stage) {
-  import('./robots.js').then(m => m.mountRobots(stage.parentElement));
+  import('./robots.js?v=4').then(m => m.mountRobots(stage.parentElement));
   const boot = () => {
     stage.dataset.state = 'loading';
-    import('./fr3-viewer.js?v=3')
+    import('./fr3-viewer.js?v=4')
       .then((m) => m.mountRobotStage(stage))
       .catch((err) => {
         console.error('[fr3] could not load the viewer', err);
