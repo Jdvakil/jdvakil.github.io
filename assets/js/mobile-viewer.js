@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js';
-import { SpotTask, StretchTask, steps } from './mobile-tasks.js';
+import { StretchTask } from './mobile-tasks.js?v=5';
 
 const assets = new URL('../robots/', import.meta.url);
 const colors = [0xff632e, 0x50bff7, 0xffc438];
@@ -18,18 +18,17 @@ function box(group, dimensions, position, color, radius = 0.009) {
 }
 
 class Workspace {
-  static async load(name) {
+  static async load() {
     const [mj, xml, glb] = await Promise.all([
       loadMuJoCo(),
-      fetchBytes(new URL(name + '.xml', assets)),
-      new GLTFLoader().loadAsync(new URL(name + '.glb', assets).href),
+      fetchBytes(new URL('stretch.xml', assets)),
+      new GLTFLoader().loadAsync(new URL('stretch.glb', assets).href),
     ]);
-    return new Workspace(mj, name, new TextDecoder().decode(xml), glb.scene);
+    return new Workspace(mj, new TextDecoder().decode(xml), glb.scene);
   }
 
-  constructor(mj, name, xml, links) {
+  constructor(mj, xml, links) {
     this.mj = mj;
-    this.spot = name === 'spot';
     const vfs = new mj.MjVFS();
     try {
       this.model = mj.MjModel.from_xml_string(xml, vfs);
@@ -47,8 +46,7 @@ class Workspace {
       if (!mesh.isMesh) return;
       this.track(mesh, mesh.name.split('__')[0]);
     });
-    if (this.spot) this.buildStairs();
-    else this.buildStands();
+    this.buildStands();
     this.reset();
   }
 
@@ -57,20 +55,6 @@ class Workspace {
     if (id < 0) throw new Error('Missing body ' + name);
     mesh.castShadow = mesh.receiveShadow = true;
     this.bodies.push({ mesh, id });
-  }
-
-  buildStairs() {
-    for (const { x, width, z, goal } of steps) {
-      const h = z + 0.065;
-      const block = box(this.group, [width - 0.004, 0.68, h], [x, 0, z - h / 2], 0x353638);
-      block.userData.target = goal;
-      block.userData.strip = box(this.group, [width - 0.04, 0.006, 0.012], [x, -0.341, z - 0.026], 0x808080, 0.002);
-      this.picks.push(block);
-    }
-    this.target = new THREE.Mesh(new THREE.RingGeometry(0.084, 0.094, 64),
-      new THREE.MeshBasicMaterial({ color: 0xffb223 }));
-    this.target.raycast = () => {}; // Let clicks pass through to the tread.
-    this.group.add(this.target);
   }
 
   buildStands() {
@@ -91,41 +75,30 @@ class Workspace {
 
   reset() {
     this.mj.mj_resetData(this.model, this.data);
-    this.task = this.spot ? new SpotTask() : new StretchTask();
+    this.task = new StretchTask();
     this.acc = 0;
-    this.az = this.spot ? -1.14 : -2.33;
+    this.az = -2.33;
     this.el = 0.34;
-    if (this.spot) this.task.advance(0, this.data.qpos);
-    else this.data.qpos.set(this.task.pose);
+    this.data.qpos.set(this.task.pose);
     this.mj.mj_forward(this.model, this.data);
   }
 
   tick(dt) {
     const { data, model, mj, task } = this;
-    if (this.spot) {
-      task.advance(dt, data.qpos);
-      mj.mj_forward(model, data);
-      const goal = steps.find(s => s.goal === task.goal);
-      this.target.position.set(goal.x, 0, goal.z + 0.002);
-      for (const block of this.picks) {
-        block.userData.strip.material.color.set(block.userData.target === task.goal ? 0xffb223 : 0x888888);
-      }
-    } else {
-      this.acc += dt;
-      const step = model.opt.timestep;
-      while (this.acc >= step) {
-        this.acc -= step;
-        task.advance(step, data.qpos, data.qvel);
-        // Gravity and velocity compensation for the driven joints only.
-        data.qfrc_applied.set(data.qfrc_bias.subarray(0, 23));
-        mj.mj_step(model, data);
-        if (task.failed) { this.reset(); break; }
-      }
-      const next = task.order[task.count + (task.moves.length && !task.pause ? 1 : 0)];
-      for (const cube of this.picks) {
-        cube.material.emissive.copy(cube.material.color);
-        cube.material.emissiveIntensity = !task.unloading && next === cube.userData.target ? 0.22 : 0;
-      }
+    this.acc += dt;
+    const step = model.opt.timestep;
+    while (this.acc >= step) {
+      this.acc -= step;
+      task.advance(step, data.qpos, data.qvel);
+      // Gravity and velocity compensation for the driven joints only.
+      data.qfrc_applied.set(data.qfrc_bias.subarray(0, 23));
+      mj.mj_step(model, data);
+      if (task.failed) { this.reset(); break; }
+    }
+    const next = task.order[task.count + (task.moves.length && !task.pause ? 1 : 0)];
+    for (const cube of this.picks) {
+      cube.material.emissive.copy(cube.material.color);
+      cube.material.emissiveIntensity = !task.unloading && next === cube.userData.target ? 0.22 : 0;
     }
     const p = data.xpos, q = data.xquat;
     for (const { mesh, id } of this.bodies) {
@@ -139,7 +112,6 @@ export class MobileViewer {
   constructor(canvas, update) {
     this.update = update;
     this.canvas = canvas;
-    this.cache = new Map();
     this.visible = false;
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -171,6 +143,7 @@ export class MobileViewer {
     this.floor.rotation.x = -Math.PI / 2;
     this.floor.receiveShadow = true;
     this.grid = new THREE.GridHelper(2.8, 28, 0x888888, 0x888888);
+    this.grid.position.y = 0.001;
     this.grid.material.transparent = true;
     this.grid.material.opacity = 0.16;
     this.scene.add(this.floor, this.grid);
@@ -184,25 +157,23 @@ export class MobileViewer {
     this.motion.addEventListener('change', () => { this.paused = this.motion.matches; this.run(); });
   }
 
-  async show(name) {
+  async show() {
     this.hide();
-    this.request = name;
-    if (!this.cache.has(name)) {
-      this.cache.set(name, Workspace.load(name).catch(err => { this.cache.delete(name); throw err; }));
+    this.requested = true;
+    if (!this.workspace) {
+      this.workspace = Workspace.load().catch(err => { this.workspace = null; throw err; });
     }
-    const workspace = await this.cache.get(name);
-    if (this.request !== name || this.current) return;
+    const workspace = await this.workspace;
+    if (!this.requested || this.current) return;
     this.current = workspace;
     this.paused = this.motion.matches;
     this.scene.add(workspace.group);
-    this.floor.position.y = workspace.spot ? -0.066 : 0;
-    this.grid.position.y = this.floor.position.y + 0.001;
     this.resize();
     this.run();
   }
 
   hide() {
-    this.request = null;
+    this.requested = false;
     this.press = null;
     if (this.current) this.scene.remove(this.current.group);
     this.current = null;
@@ -224,9 +195,9 @@ export class MobileViewer {
     const unloading = w.task.unloading;
     w.tick(dt);
     if (unloading !== w.task.unloading) this.update();
-    const { az, el, spot } = w;
-    const d = Math.max(spot ? 1.83 : 2.11, (spot ? 2.77 : 2.03) / this.camera.aspect) / 0.46;
-    const target = new THREE.Vector3(0, spot ? 0.39 : 0.61, spot ? 0 : 0.37);
+    const { az, el } = w;
+    const d = Math.max(2.11, 2.03 / this.camera.aspect) / 0.46;
+    const target = new THREE.Vector3(0, 0.61, 0.37);
     this.camera.position.set(Math.cos(az) * Math.cos(el), Math.sin(el), -Math.sin(az) * Math.cos(el));
     this.camera.position.multiplyScalar(d).add(target);
     this.camera.lookAt(target);

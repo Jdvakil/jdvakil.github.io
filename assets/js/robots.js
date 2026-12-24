@@ -1,4 +1,4 @@
-// Keep the Franka simulation and the mobile workspaces independent so only
+// Keep the Franka simulation and Stretch independent so only
 // the selected one renders. Mobile assets load on first use.
 export function mountRobots(studio) {
   const stage = studio.querySelector('[data-robot-stage]');
@@ -7,7 +7,7 @@ export function mountRobots(studio) {
   const buttons = studio.querySelectorAll('[data-model]');
   const reset = studio.querySelector('.reset');
   const hint = studio.querySelector('.robot-hint');
-  const names = { arm: 'Franka FR3', spot: 'Boston Dynamics Spot', stretch: 'Hello Robot Stretch 2' };
+  const names = { arm: 'Franka FR3', stretch: 'Hello Robot Stretch 2' };
   let viewer, picked = false;
 
   function update() {
@@ -25,7 +25,6 @@ export function mountRobots(studio) {
     } else if (ready) {
       if (arm) text = manual ? 'Hover to steer · Click to pick or place · Drag to throw' : 'Live simulation · Interactive on desktop';
       else if (viewer.paused) text = 'Tap the robot or press Space to resume';
-      else if (model === 'spot') text = 'Tap a step to guide Spot · Drag to orbit';
       else text = viewer.current.task.unloading ? 'Returning blocks to the bench · Drag to orbit' : 'Tap a block to queue it · Drag to orbit';
     }
     if (hint.textContent !== text) hint.textContent = text;
@@ -43,13 +42,13 @@ export function mountRobots(studio) {
     }
     demo.dataset.state = 'loading';
     demo.querySelector('.label').textContent = 'Loading ' + names[model];
-    canvas.setAttribute('aria-label', names[model] + (model === 'spot' ? ' climbing stairs' : ' stacking blocks'));
+    canvas.setAttribute('aria-label', names[model] + ' stacking blocks');
     update();
     try {
-      const { MobileViewer } = await import('./mobile-viewer.js');
+      const { MobileViewer } = await import('./mobile-viewer.js?v=5');
       if (studio.dataset.robot !== model) return;
       if (!viewer) viewer = new MobileViewer(canvas, update);
-      await viewer.show(model);
+      await viewer.show();
       if (studio.dataset.robot !== model) return;
       demo.dataset.state = 'ready';
     } catch (err) {
@@ -71,7 +70,7 @@ export function mountRobots(studio) {
     update();
   });
   function syncArm() {
-    if (!picked && !stage.hidden && stage.dataset.state === 'error') select('spot');
+    if (!picked && !stage.hidden && stage.dataset.state === 'error') select('stretch');
     else update();
   }
   new MutationObserver(syncArm).observe(stage, { attributes: true, attributeFilter: ['data-state', 'data-interactive'] });

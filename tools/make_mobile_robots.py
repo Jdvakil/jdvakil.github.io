@@ -1,4 +1,4 @@
-"""Export the Menagerie task rigs and web meshes.
+"""Export the Stretch task rig and web meshes.
 
 Run with Python, MuJoCo, Open3D, NumPy and trimesh:
     python tools/make_mobile_robots.py ../mujoco_menagerie
@@ -55,9 +55,7 @@ def visuals(m, name):
         mesh = trimesh.graph.smooth_shade(mesh, angle=np.deg2rad(38))
         mesh.metadata.clear()
         rgb = np.maximum(m.material(mat).rgba[:3], .008)
-        if mat == 'wrap':
-            rgb = [1, .54, .015]
-        elif 'Black' in mat or mat == 'Carbon_Fiber':
+        if 'Black' in mat or mat == 'Carbon_Fiber':
             rgb = [.042, .045, .05] if mat != 'Pure_Black' else [.008] * 3
         pbr = trimesh.visual.material.PBRMaterial(name=mat, baseColorFactor=[*rgb, 1.0],
                     metallicFactor=.48 if 'Metal' in mat else .12, roughnessFactor=.38)
@@ -73,10 +71,9 @@ def rig(m, name):
     root = ET.Element('mujoco', model=name)
     ET.SubElement(root, 'compiler', angle='radian')
     ET.SubElement(root, 'option', timestep='.002', cone='elliptic', impratio='100', integrator='implicitfast')
-    if name == 'stretch':
-        # Reflected inertia for the high-gain position servo. Cube joints
-        # stay free. A box approximates the flat contact patch on each pad.
-        ET.SubElement(ET.SubElement(root, 'default'), 'joint', armature='10')
+    # Reflected inertia for the high-gain position servo. Cube joints
+    # stay free. A box approximates the flat contact patch on each pad.
+    ET.SubElement(ET.SubElement(root, 'default'), 'joint', armature='10')
     bodies = [ET.SubElement(root, 'worldbody')]
     for i in range(1, m.nbody):
         b = m.body(i)
@@ -95,34 +92,30 @@ def rig(m, name):
                                  pos=vec(joint.pos), axis=vec(joint.axis))
             if joint.limited[0]:
                 elem.set('range', vec(joint.range))
-        if b.name.endswith('_lleg'):
-            ET.SubElement(node, 'site', name=b.name[:2], pos='0 0 -.3365', size='.036')
         if b.name.startswith('rubber_tip'):
             ET.SubElement(node, 'geom', type='box', pos='0 0 .012', size='.015 .015 .005',
                           friction='2 .01 .001', condim='4', solref='.006 1')
-    if name == 'stretch':
-        world = bodies[0]
-        ET.SubElement(world, 'geom', type='plane', size='2 2 .1')
-        for i, (x, y, z, width) in enumerate([(-.295, -.67, .38, .76), (.425, -.775, .65, .36)]):
-            ET.SubElement(world, 'geom', name=f'stand{i}', type='box', pos=vec([x, y, z / 2]),
-                          size=vec([width / 2, .16, z / 2]))
-        for i, x in enumerate([-.535, -.295, -.055]):
-            cube = ET.SubElement(world, 'body', name=f'cube{i}', pos=vec([x, -.67, .43]))
-            ET.SubElement(cube, 'freejoint')
-            ET.SubElement(cube, 'geom', type='box', size='.05 .05 .05', mass='.09', solref='.006 1')
+    world = bodies[0]
+    ET.SubElement(world, 'geom', type='plane', size='2 2 .1')
+    for i, (x, y, z, width) in enumerate([(-.295, -.67, .38, .76), (.425, -.775, .65, .36)]):
+        ET.SubElement(world, 'geom', name=f'stand{i}', type='box', pos=vec([x, y, z / 2]),
+                      size=vec([width / 2, .16, z / 2]))
+    for i, x in enumerate([-.535, -.295, -.055]):
+        cube = ET.SubElement(world, 'body', name=f'cube{i}', pos=vec([x, -.67, .43]))
+        ET.SubElement(cube, 'freejoint')
+        ET.SubElement(cube, 'geom', type='box', size='.05 .05 .05', mass='.09', solref='.006 1')
     ET.indent(root)
     path = OUT / f'{name}.xml'
     ET.ElementTree(root).write(path, encoding='unicode')
     compiled = mj.MjModel.from_xml_path(str(path))
-    if name == 'stretch':
-        assert np.all(compiled.dof_armature[23:] == 0)
+    assert np.all(compiled.dof_armature[23:] == 0)
     assert np.allclose(m.jnt_axis, compiled.jnt_axis[:m.njnt])
     assert np.allclose(m.body_pos, compiled.body_pos[:m.nbody])
 
 
-for directory, robot in [('boston_dynamics_spot', 'spot'), ('hello_robot_stretch', 'stretch')]:
-    source = Path(sys.argv[1]) / directory
-    model = mj.MjModel.from_xml_path(str(source / f'{robot}.xml'))
-    shutil.copyfile(source / 'LICENSE', OUT / f'LICENSE-{robot}')
-    rig(model, robot)
-    visuals(model, robot)
+if __name__ == '__main__':
+    source = Path(sys.argv[1]) / 'hello_robot_stretch'
+    model = mj.MjModel.from_xml_path(str(source / 'stretch.xml'))
+    shutil.copyfile(source / 'LICENSE', OUT / 'LICENSE-stretch')
+    rig(model, 'stretch')
+    visuals(model, 'stretch')

@@ -1,4 +1,4 @@
-"""Exercise the browser planners offline with Node and native MuJoCo.
+"""Exercise the Stretch planner offline with Node and native MuJoCo.
 
 Run from any directory with: python tools/check_mobile_tasks.py
 """
@@ -16,33 +16,6 @@ planners = (assets / 'js/mobile-tasks.js').read_text()
 def run(script):
     data = subprocess.check_output(['node', '--input-type=module'], input=(planners + script).encode())
     return np.frombuffer(data, dtype=np.float64)
-
-
-def check_spot():
-    model = mj.MjModel.from_xml_path(str(assets / 'robots/spot.xml'))
-    data = mj.MjData(model)
-    samples = run("""
-const task = new SpotTask(), q = new Float64Array(19), rows = [];
-for (let i = 0; i < 1600; i++) {
-  if (i === 1200) task.select(2);
-  task.advance(0.01, q);
-  rows.push(...q);
-}
-process.stdout.write(Buffer.from(new Float64Array(rows).buffer));
-""").reshape(-1, model.nq)
-    assert np.isclose(samples[:, 0].max(), .75)
-    assert np.isclose(samples[1150, 0], -.75)
-    assert np.isclose(samples[1450, 0], -.15)
-    for pose in samples:
-        data.qpos[:] = pose
-        mj.mj_forward(model, data)
-        assert np.all(pose[7:] >= model.jnt_range[1:, 0])
-        assert np.all(pose[7:] <= model.jnt_range[1:, 1])
-        ground = .082 * np.searchsorted([-.30, 0, .30], data.site_xpos[:, 0])
-        clearance = data.site_xpos[:, 2] - ground - .036
-        assert clearance.min() >= -1e-6
-        assert (clearance < 1e-6).sum() >= 2
-    print('Spot reached both landings and the selected tread with no foot penetration.')
 
 
 def check_stretch():
@@ -79,5 +52,4 @@ process.stdout.write(Buffer.from(new Float64Array(rows).buffer));
 
 
 if __name__ == '__main__':
-    check_spot()
     check_stretch()

@@ -124,7 +124,7 @@ if (snow) mountSnow(snow, document.querySelector('.snow-toggle'));
 
 const stage = document.querySelector('[data-robot-stage]');
 if (stage) {
-  import('./robots.js?v=4').then(m => m.mountRobots(stage.parentElement));
+  import('./robots.js?v=5').then(m => m.mountRobots(stage.parentElement));
   const boot = () => {
     stage.dataset.state = 'loading';
     import('./fr3-viewer.js?v=4')

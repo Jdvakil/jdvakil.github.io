@@ -225,9 +225,6 @@ button { font: inherit; color: inherit; }
 .robot-demo:not([data-state='ready']) canvas, .robot-demo[data-state='ready'] .stage-loader,
 .stage[data-state='error'] .loader-bar { display: none; }
 /* Use a local render of the same task while the 3D assets load or if WebGL fails. */
-.studio[data-robot='spot'] .robot-demo:not([data-state='ready']) {
-  background: url('../robots/spot.png') center / contain no-repeat;
-}
 .studio[data-robot='stretch'] .robot-demo:not([data-state='ready']) {
   background: url('../robots/stretch.png') center / contain no-repeat;
 }

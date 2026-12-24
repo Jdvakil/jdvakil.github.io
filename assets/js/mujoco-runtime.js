@@ -33,7 +33,7 @@ export async function fetchBytes(url, onChunk) {
   return out;
 }
 
-// All three robots share one verified WASM module and keep separate models.
+// Both robots share one verified WASM module and keep separate models.
 let runtime;
 async function init(onChunk) {
   const [module, wasm] = await Promise.all([
