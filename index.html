@@ -56,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
-    <link rel="stylesheet" href="assets/css/site.css?v=5">
+    <link rel="stylesheet" href="assets/css/site.css?v=6">
 
     <!-- Third-party modules are pinned to exact versions and verified by hash (SRI). If a CDN
          ever served a modified file, the browser refuses to run it. -->
@@ -123,6 +123,7 @@
         <symbol id="i-moon" viewBox="0 0 16 16"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278M4.858 1.311A7.27 7.27 0 0 0 1.025 7.71c0 4.02 3.279 7.276 7.319 7.276a7.32 7.32 0 0 0 5.205-2.162q-.506.063-1.029.063c-4.61 0-8.343-3.714-8.343-8.29 0-1.167.242-2.278.681-3.286" /></symbol>
         <symbol id="i-menu" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5" /></symbol>
         <symbol id="i-close" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" /></symbol>
+        <symbol id="i-next" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></symbol>
         <symbol id="i-reset" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z" /><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466" /></symbol>
     </svg>
 
@@ -205,22 +206,19 @@
 
             <div class="studio" data-robot="arm">
                 <div class="stage" data-robot-stage data-state="idle">
+                    <img class="robot-poster" src="assets/robots/fr3.webp" alt="" width="1400" height="1400" fetchpriority="high">
                     <canvas tabindex="0" aria-label="Interactive Franka Research 3. Hover to steer, click to pick up or place a block, drag to throw or orbit. Press R to reset."></canvas>
-                    <div class="stage-loader" role="status">
-                        <span class="label">Loading Franka FR3</span>
-                        <span class="loader-bar"><i></i></span>
-                    </div>
                 </div>
                 <div class="robot-demo" hidden>
+                    <img class="robot-poster" src="assets/robots/stretch.webp" alt="" width="1400" height="1400" fetchpriority="low">
                     <canvas tabindex="0" aria-describedby="robot-hint"></canvas>
-                    <div class="stage-loader" role="status"><span class="label"></span></div>
                 </div>
                 <div class="robot-controls">
                     <div class="robot-picker" role="group" aria-label="Choose a robot">
                         <button type="button" data-model="arm" aria-pressed="true">Franka FR3</button>
                         <button type="button" data-model="stretch" aria-pressed="false">Stretch</button>
                     </div>
-                    <button class="icon-btn reset" type="button" data-action="reset" hidden aria-label="Reset the simulation" title="Reset Franka">
+                    <button class="icon-btn reset" type="button" data-action="reset" disabled aria-label="Reset the simulation" title="Reset Franka">
                         <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>
                     </button>
                     <p class="robot-hint" id="robot-hint" aria-live="polite"></p>
@@ -238,9 +236,9 @@
                 <p class="section-note">* equal contribution · † equal advising</p>
                 <div class="pubs">
                     <article class="pub">
-                        <div class="pub-media">
-                            <video muted loop playsinline preload="none" poster="media/web/energy.webp" data-autoplay aria-label="Robots pushing and toppling blocks with energy as the action"><source src="media/website_30s_collage.mp4" type="video/mp4"></video>
-                        </div>
+                        <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch Energy as an Action Space" data-full="media/website_30s_collage.mp4">
+                            <video muted loop playsinline preload="none" poster="media/web/energy.webp" data-autoplay aria-label="Robots pushing and toppling blocks with energy as the action"><source src="media/web/energy.mp4" type="video/mp4"></video>
+                        </button>
                         <div class="pub-body">
                             <div class="pub-meta"><span class="venue">RSS 2027</span><span class="pending">Under review</span></div>
                             <h3>Energy as an Action Space for Reinforcement Learning in Contact-Rich Manipulation</h3>
@@ -248,9 +246,9 @@
                         </div>
                     </article>
                     <article class="pub">
-                        <div class="pub-media">
+                        <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch Sense what you can’t see">
                             <video muted loop playsinline preload="none" poster="media/web/fridge_pcact.webp" data-autoplay aria-label="PC-ACT reaching into a fridge without colliding"><source src="media/web/fridge_pcact.mp4" type="video/mp4"></video>
-                        </div>
+                        </button>
                         <div class="pub-body">
                             <div class="pub-meta"><span class="venue">RSS 2027</span><span class="pending">Under review</span></div>
                             <h3>Sense what you can't see: Learning Whole-Body Representations for Collision-Aware Manipulation</h3>
@@ -270,9 +268,9 @@
                         </div>
                     </article>
                     <article class="pub">
-                        <a class="pub-media" href="https://robotics-transformer-x.github.io" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-bg="white">
+                        <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch Open X-Embodiment" data-full="media/teaser_compressed.mp4">
                             <video muted loop playsinline preload="none" poster="media/web/rtx.webp" data-autoplay><source src="media/web/rtx.mp4" type="video/mp4"></video>
-                        </a>
+                        </button>
                         <div class="pub-body">
                             <div class="pub-meta"><span class="venue">ICRA 2024</span><span class="award">Best Conference Paper</span><span class="award">Best Student Paper Finalist</span></div>
                             <h3><a href="https://robotics-transformer-x.github.io" target="_blank" rel="noopener">Open X-Embodiment: Robotic Learning Datasets and RT-X Models</a></h3>
@@ -282,9 +280,9 @@
                         </div>
                     </article>
                     <article class="pub">
-                        <a class="pub-media" href="https://robopen.github.io" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                        <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch RoboAgent" data-full="media/big_banner.mp4">
                             <video muted loop playsinline preload="none" poster="media/web/roboagent.webp" data-autoplay><source src="media/web/roboagent.mp4" type="video/mp4"></video>
-                        </a>
+                        </button>
                         <div class="pub-body">
                             <div class="pub-meta"><span class="venue">ICRA 2024</span><span class="award">NeurIPS 2023 Outstanding Presentation</span></div>
                             <h3><a href="https://robopen.github.io" target="_blank" rel="noopener">RoboAgent: Generalization and Efficiency in Robot Manipulation via Semantic Augmentations and Action Chunking</a></h3>
@@ -294,9 +292,9 @@
                         </div>
                     </article>
                     <article class="pub">
-                        <a class="pub-media" href="https://ok-robot.github.io/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                        <button type="button" class="pub-media" aria-haspopup="dialog" aria-label="Watch OK-Robot" data-full="media/web/okrobot-hd.mp4">
                             <video muted loop playsinline preload="none" poster="media/web/okrobot.webp" data-autoplay><source src="media/web/okrobot.mp4" type="video/mp4"></video>
-                        </a>
+                        </button>
                         <div class="pub-body">
                             <div class="pub-meta"><span class="venue">RSS 2024</span></div>
                             <h3><a href="https://ok-robot.github.io/" target="_blank" rel="noopener">OK-Robot: What Really Matters in Integrating Open-Knowledge Models for Robotics</a></h3>
@@ -576,7 +574,22 @@
         </div>
     </footer>
 
-    <script type="module" src="assets/js/site.js?v=5"></script>
+    <dialog class="screening" aria-labelledby="demo-title">
+        <div class="screening-bar">
+            <span class="label" data-counter></span>
+            <button class="icon-btn" type="button" data-prev aria-label="Previous video"><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg></button>
+            <button class="icon-btn" type="button" data-next aria-label="Next video"><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg></button>
+            <button class="icon-btn" type="button" data-close aria-label="Close player" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <video muted controls playsinline preload="none" aria-labelledby="demo-title"></video>
+        <p role="status" hidden>Playback unavailable. <a class="link" data-file>Open video file</a></p>
+        <div class="screening-caption">
+            <h2 id="demo-title" aria-live="polite"></h2>
+            <a class="chip" data-project target="_blank" rel="noopener">Project page <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </div>
+    </dialog>
+
+    <script type="module" src="assets/js/site.js?v=6"></script>
 </body>
 
 </html>

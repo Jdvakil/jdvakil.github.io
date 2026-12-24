@@ -59,6 +59,9 @@ def image(src, name, width, quality=80):
 if __name__ == '__main__':
     what = sys.argv[2] if len(sys.argv) > 2 else 'all'
     if what in ('all', 'video'):
+        video(f'{M}/website_30s_collage.mp4', 'energy', 640, crf=28)
+        run(['ffmpeg', '-y', '-i', f'{M}/optimized_mosaic.mp4', '-map', '0:v:0',
+             '-c:v', 'copy', '-movflags', '+faststart', '-an', f'{OUT}/okrobot-hd.mp4'])
         video(f'{M}/teaser_compressed.mp4', 'rtx', 640, crf=30, poster_at=2.5)
         video(f'{M}/big_banner.mp4', 'roboagent', 640, crf=28, poster_at=1.0)
         video(f'{M}/optimized_mosaic.mp4', 'okrobot', 640, crf=29, poster_at=2.0)

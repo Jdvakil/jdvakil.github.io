@@ -8,7 +8,7 @@ export function mountRobots(studio) {
   const reset = studio.querySelector('.reset');
   const hint = studio.querySelector('.robot-hint');
   const names = { arm: 'Franka FR3', stretch: 'Hello Robot Stretch 2' };
-  let viewer, picked = false;
+  let viewer;
 
   function update() {
     const model = studio.dataset.robot;
@@ -16,12 +16,11 @@ export function mountRobots(studio) {
     const surface = arm ? stage : demo;
     const ready = surface.dataset.state === 'ready';
     const manual = stage.dataset.interactive === 'true';
-    reset.hidden = !ready || (arm && !manual);
+    reset.disabled = !ready || (arm && !manual);
     reset.title = 'Reset ' + names[model];
     let text = '';
     if (surface.dataset.state === 'error') {
-      surface.querySelector('.label').textContent = 'Simulation unavailable';
-      text = arm ? 'Check your connection and WebGL support.' : 'Still preview · Live simulation unavailable';
+      text = 'Still preview · Live simulation unavailable';
     } else if (ready) {
       if (arm) text = manual ? 'Hover to steer · Click to pick or place · Drag to throw' : 'Live simulation · Interactive on desktop';
       else if (viewer.paused) text = 'Tap the robot or press Space to resume';
@@ -31,6 +30,7 @@ export function mountRobots(studio) {
   }
 
   async function select(model) {
+    if (studio.dataset.robot === model) return;
     studio.dataset.robot = model;
     buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.model === model)));
     stage.hidden = model !== 'arm';
@@ -41,11 +41,10 @@ export function mountRobots(studio) {
       return;
     }
     demo.dataset.state = 'loading';
-    demo.querySelector('.label').textContent = 'Loading ' + names[model];
     canvas.setAttribute('aria-label', names[model] + ' stacking blocks');
     update();
     try {
-      const { MobileViewer } = await import('./mobile-viewer.js?v=5');
+      const { MobileViewer } = await import('./mobile-viewer.js?v=6');
       if (studio.dataset.robot !== model) return;
       if (!viewer) viewer = new MobileViewer(canvas, update);
       await viewer.show();
@@ -60,7 +59,6 @@ export function mountRobots(studio) {
   }
 
   buttons.forEach(btn => btn.addEventListener('click', () => {
-    picked = true;
     select(btn.dataset.model);
   }));
   reset.addEventListener('click', () => {
@@ -69,10 +67,6 @@ export function mountRobots(studio) {
     viewer.draw(0);
     update();
   });
-  function syncArm() {
-    if (!picked && !stage.hidden && stage.dataset.state === 'error') select('stretch');
-    else update();
-  }
-  new MutationObserver(syncArm).observe(stage, { attributes: true, attributeFilter: ['data-state', 'data-interactive'] });
-  syncArm();
+  new MutationObserver(update).observe(stage, { attributes: true, attributeFilter: ['data-state', 'data-interactive'] });
+  update();
 }

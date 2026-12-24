@@ -16,8 +16,9 @@
   --accent-text: #8bdbff;
   --glow: transparent;
   --media-bg: #161616;
+  --gold: #eac478;
 
-  /* Read by the robot viewer (assets/js/fr3-viewer.js). */
+  /* Read by both robot viewers in assets/js/studio.js. */
   --stage-grid: 255 255 255;
   --stage-grid-alpha: 0.14;
   --stage-shadow: 0.55;
@@ -43,6 +44,7 @@
   --accent-text: #036597;
   --glow: rgb(0 0 0 / 0.05);
   --media-bg: #e5edf5;
+  --gold: #895704;
   --stage-grid: 0 0 0;
   --stage-grid-alpha: 0.11;
   --stage-shadow: 0.22;
@@ -169,16 +171,18 @@ button { font: inherit; color: inherit; }
   background: radial-gradient(ellipse 37% 65% at var(--center) 48%, var(--glow), transparent 85%);
 }
 .stage, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage canvas { opacity: 0; transition: opacity 0.8s var(--ease); touch-action: pan-y; cursor: crosshair; }
-.stage[data-state='ready'] canvas { opacity: 1; }
-.stage[data-interactive='false'] canvas { pointer-events: none; cursor: default; }
-.stage-loader {
-  position: absolute; left: var(--center); top: 46%; transform: translate(-50%, -50%);
-  display: grid; gap: 12px; text-align: center; pointer-events: none;
+.stage, .robot-demo { container-type: size; }
+.studio canvas, .robot-poster { transition: opacity 0.35s var(--ease); }
+.studio canvas { opacity: 0; touch-action: pan-y; }
+.stage canvas { cursor: crosshair; }
+.studio [data-state='ready'] canvas { opacity: 1; }
+.studio > :not([data-state='ready']) > canvas, .stage[data-interactive='false'] canvas { pointer-events: none; }
+.robot-poster {
+  position: absolute; left: var(--center); top: 45.5%; transform: translate(-50%, -50%);
+  width: min(100cqh, 72.46cqw); aspect-ratio: 1; height: auto; max-width: none; pointer-events: none;
+  background: radial-gradient(ellipse 46% 17% at 50% 72%, rgb(var(--stage-grid) / 0.095), transparent);
 }
-.stage[data-state='ready'] .stage-loader { display: none; }
-.loader-bar { width: 180px; height: 2px; background: var(--line-2); overflow: hidden; }
-.loader-bar i { display: block; height: 100%; width: calc(var(--progress, 0) * 100%); background: var(--accent); transition: width 0.25s linear; }
+.studio [data-state='ready'] .robot-poster { opacity: 0; transition-delay: 0.12s; }
 
 .hero-copy { position: relative; z-index: 1; width: 48%; padding-block: 106px 68px; }
 .identity { display: flex; align-items: center; gap: clamp(20px, 2.4vw, 32px); margin-bottom: 28px; }
@@ -220,16 +224,9 @@ button { font: inherit; color: inherit; }
   position: absolute; left: var(--center); top: 46%; transform: translate(-50%, -50%);
   width: min(48%, 620px); height: 70%;
 }
-.robot-demo canvas { width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.robot-demo .robot-poster { left: 50%; top: 50%; width: min(100cqh, 103.94cqw); }
+.robot-demo canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
 .robot-demo canvas:active { cursor: grabbing; }
-.robot-demo:not([data-state='ready']) canvas, .robot-demo[data-state='ready'] .stage-loader,
-.stage[data-state='error'] .loader-bar { display: none; }
-/* Use a local render of the same task while the 3D assets load or if WebGL fails. */
-.studio[data-robot='stretch'] .robot-demo:not([data-state='ready']) {
-  background: url('../robots/stretch.png') center / contain no-repeat;
-}
-.robot-demo .stage-loader { left: 50%; top: auto; bottom: -12px; width: 100%; transform: translateX(-50%); }
-.robot-demo[data-state='error'] .stage-loader { display: none; }
 .robot-controls {
   position: absolute; left: var(--center); bottom: 5%; transform: translateX(-50%);
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
@@ -248,6 +245,8 @@ button { font: inherit; color: inherit; }
 .robot-picker button:hover { color: var(--fg); background: var(--line); }
 .robot-picker button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 .reset { background: var(--bg); }
+.reset:disabled { visibility: hidden; }
+.robot-controls::before { content: ''; width: 38px; }
 .robot-hint { flex-basis: 100%; min-height: 1.5em; text-align: center; color: var(--fg-3); font-size: 13px; }
 
 /* ------------------------------------------------------------- sections -- */
@@ -284,9 +283,46 @@ button { font: inherit; color: inherit; }
 .pub-media[data-fit='contain'] img { object-fit: contain; }
 .pub-media[data-bg='white'] { background: #fff; }
 .pub-media[data-bg='black'] { background: #000; }
+button.pub-media { width: 100%; padding: 0; cursor: pointer; align-self: start; }
+button.pub-media video { transition: transform 0.45s var(--ease); pointer-events: none; }
+button.pub-media::before, button.pub-media::after {
+  content: ''; position: absolute; z-index: 1; right: 10px; bottom: 10px;
+  width: 34px; height: 34px; border-radius: 50%;
+}
+button.pub-media::before {
+  background: #000a; border: 1px solid #ffffff55; backdrop-filter: blur(8px);
+  transition: transform 0.3s var(--ease), background 0.3s;
+}
+button.pub-media::after { background: white; clip-path: polygon(41% 32%, 70% 50%, 41% 68%); }
+button.pub-media:is(:hover, :focus-visible)::before { transform: scale(1.12); background: #000e; }
+button.pub-media:is(:hover, :focus-visible) video { transform: scale(1.035); }
+
+html:has(.screening[open]) { overflow: hidden; }
+.screening {
+  width: min(94vw, 1120px, 135dvh); max-width: none; max-height: 94dvh;
+  background: var(--bg-raised); color: var(--fg); padding: 0; border: 1px solid var(--line-2);
+  border-radius: 16px; box-shadow: 0 24px 90px #0009;
+}
+.screening::backdrop { background: rgb(0 0 0 / 0.82); backdrop-filter: blur(12px); }
+.screening-bar, .screening-caption { display: flex; align-items: center; gap: 10px; padding: 12px 18px; }
+.screening-bar .label { margin-right: auto; }
+.screening-bar [data-prev] svg { transform: rotate(180deg); }
+.screening-bar [data-close] { margin-left: 10px; }
+.screening video { background: #000; width: 100%; aspect-ratio: 16 / 9; max-height: 68dvh; object-fit: contain; }
+.screening video:fullscreen { height: 100%; max-height: none; }
+.screening [role='status'] { padding: 12px 18px 0; }
+.screening-caption { justify-content: space-between; min-height: 88px; padding-block: 18px; gap: 20px; }
+.screening-caption h2 { font-size: clamp(16px, 1.6vw, 20px); line-height: 1.35; text-wrap: balance; }
+.screening-caption .chip { flex: none; }
+@media (max-width: 660px) {
+  .screening-caption { align-items: start; flex-direction: column; gap: 12px; }
+  .screening-bar { padding: 10px 12px; gap: 6px; }
+  .screening-bar [data-close] { margin-left: 2px; }
+}
+
 .pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
 .venue { font: 500 12px/1 var(--mono); letter-spacing: 0.04em; color: var(--fg); }
-.award { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); letter-spacing: 0.02em; color: var(--accent-text); }
+.award { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); letter-spacing: 0.02em; color: var(--gold); }
 .award::before { content: ''; width: 5px; height: 5px; border-radius: 999px; background: currentColor; }
 .pending { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); letter-spacing: 0.02em; color: var(--fg-3); }
 .pending::before { content: ''; width: 5px; height: 5px; border-radius: 999px; border: 1px solid currentColor; }
@@ -402,7 +438,8 @@ a.chip:hover { color: var(--fg); border-color: var(--fg-3); }
   .hero { flex-direction: column; align-items: stretch; min-height: 0; }
   .hero-copy { width: 100%; padding-block: 96px 0; max-width: 620px; margin-inline: auto; }
   .studio { position: relative; inset: auto; height: clamp(390px, 100vw, 530px); --center: 50%; }
-  .robot-demo { width: min(96%, 540px); top: 41%; }
+  .stage .robot-poster { top: 38%; width: min(100cqh, 113.64cqw); }
+  .robot-demo { width: min(96%, 540px); top: 40%; }
   .robot-controls { width: 100%; bottom: 18px; }
   .robot-picker button { padding-inline: 12px; }
 
@@ -437,7 +474,7 @@ a.chip:hover { color: var(--fg); border-color: var(--fg-3); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .stage canvas, .robot-picker button, .loader-bar i { transition: none; }
+  .studio canvas, .studio [data-state] .robot-poster, .robot-picker button, button.pub-media::before, button.pub-media video { transition: none; }
 }
 
 /* Keep flakes light behind the bio and let them settle out near the papers. */

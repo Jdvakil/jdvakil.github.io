@@ -60,20 +60,84 @@ if (nav) {
 
 /* ------------------------------------------------------------ lazy videos */
 
-// Teaser videos only download and play while on screen.
-const videos = document.querySelectorAll('video[data-autoplay]');
-if (!reducedMotion && videos.length) {
-  const vio = new IntersectionObserver((entries) => {
-    for (const { target: v, isIntersecting } of entries) {
-      if (isIntersecting) {
-        if (v.preload === 'none') v.preload = 'auto';
-        v.play().catch(() => {});
-      } else {
-        v.pause();
+// Only play visible previews. Pause them while a full video is open.
+const player = document.querySelector('.screening');
+const previews = new Set();
+function syncPreviews() {
+  for (const video of previews) {
+    if (player?.open || document.hidden) video.pause();
+    else video.play().catch(() => {});
+  }
+}
+
+if (!reducedMotion) {
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, intersectionRatio } of entries) {
+      if (intersectionRatio >= 0.2) previews.add(target);
+      else {
+        previews.delete(target);
+        target.pause();
       }
     }
+    syncPreviews();
   }, { threshold: 0.2 });
-  videos.forEach((v) => vio.observe(v));
+  document.querySelectorAll('video[data-autoplay]').forEach(video => observer.observe(video));
+  document.addEventListener('visibilitychange', syncPreviews);
+}
+
+if (player) {
+  const buttons = [...document.querySelectorAll('button.pub-media')];
+  const video = player.querySelector('video');
+  const project = player.querySelector('[data-project]');
+  const error = player.querySelector('[role="status"]');
+  let current, opener;
+
+  function show(index) {
+    current = (index + buttons.length) % buttons.length;
+    const button = buttons[current];
+    const paper = button.closest('.pub');
+    const link = paper.querySelector('.pub-links a');
+    const preview = button.querySelector('video');
+    project.hidden = !link;
+    project.href = link?.href || '';
+    player.querySelector('h2').textContent = paper.querySelector('h3').textContent;
+    player.querySelector('[data-counter]').textContent = 'Demo ' + (current + 1) + ' / ' + buttons.length;
+    error.hidden = true;
+    video.poster = preview.poster;
+    video.src = button.dataset.full || preview.querySelector('source').src;
+    error.querySelector('a').href = video.src;
+    video.play().catch(() => {}); // Native controls remain available if autoplay is blocked.
+  }
+
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    opener = button;
+    player.showModal();
+    syncPreviews();
+    show(i);
+  }));
+  video.addEventListener('error', () => { if (player.open && video.error) error.hidden = false; });
+  player.querySelector('[data-prev]').addEventListener('click', () => show(current - 1));
+  player.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
+  player.querySelector('[data-close]').addEventListener('click', () => player.close());
+  player.addEventListener('keydown', e => {
+    if (e.target === video || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  player.addEventListener('click', e => {
+    if (e.target !== player) return;
+    const r = player.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) player.close();
+  });
+  player.addEventListener('close', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    opener.focus({ preventScroll: true });
+    syncPreviews();
+  });
 }
 
 /* ---------------------------------------------------------------- authors */
@@ -124,18 +188,16 @@ if (snow) mountSnow(snow, document.querySelector('.snow-toggle'));
 
 const stage = document.querySelector('[data-robot-stage]');
 if (stage) {
-  import('./robots.js?v=5').then(m => m.mountRobots(stage.parentElement));
+  import('./robots.js?v=6').then(m => m.mountRobots(stage.parentElement));
   const boot = () => {
     stage.dataset.state = 'loading';
-    import('./fr3-viewer.js?v=4')
+    import('./fr3-viewer.js?v=6')
       .then((m) => m.mountRobotStage(stage))
       .catch((err) => {
         console.error('[fr3] could not load the viewer', err);
         stage.dataset.state = 'error';
       });
   };
-  // Start after the page itself has loaded so the sim never competes with first paint.
-  const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(boot, { timeout: 1200 }) : setTimeout(boot, 250));
-  if (document.readyState === 'complete') whenIdle();
-  else window.addEventListener('load', whenIdle, { once: true });
+  // Give the page a paint before booting physics, without waiting for analytics.
+  requestAnimationFrame(() => setTimeout(boot, 0));
 }

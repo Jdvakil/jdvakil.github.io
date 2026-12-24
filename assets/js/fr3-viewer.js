@@ -11,16 +11,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createStudio, reflectBase } from './studio.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { FrankaSim } from './fr3-sim.js';
-import { loadMuJoCo, fetchBytes, WASM_BYTES } from './mujoco-runtime.js';
+import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js?v=6';
 
-const GLB_BYTES = 930364;
 const MESHES = ['link0', 'link1', 'link2', 'link3', 'link4', 'link5', 'link6', 'link7', 'hand', 'finger'].map((n) => `meshes/${n}.stl`);
 const ASSET_BASE = new URL('../fr3/', import.meta.url);
 const IDLE_MS = 6000; // hand control back to the autopilot after this long
-const HOME_VIEW = { az: 0.62, el: 0.3 };
+const HOME_VIEW = { az: 1.08, el: 0.3 };
 const BLOCK_COLORS = [0xff5a1f, 0xe8b53a, 0x3f6fd8, 0x26282c];
 const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Visitors can only drive the robot on a large screen with a mouse or trackpad. Phones and
@@ -33,12 +32,12 @@ const toThree = (p, out = new THREE.Vector3()) => out.set(p[0], p[2], -p[1]);
 const toMj = (v) => [v.x, -v.z, v.y];
 
 function robotMaterials() {
-  const physical = (color, extra = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.32, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.28, ...extra });
+  const physical = (color, extra = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.33, metalness: 0.05, clearcoat: 0.4, clearcoatRoughness: 0.23, ...extra });
   const standard = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1, ...extra });
   return {
     white: physical(0xf3f3f1),
     off_white: physical(0xe4e8ea),
-    black: standard(0x1d1e21, { roughness: 0.46, metalness: 0.2 }),
+    black: standard(0x1d1e21, { roughness: 0.31, metalness: 0.35 }),
     gray: standard(0x9a9da2, { roughness: 0.3, metalness: 0.7 }),
     red: standard(0xd8341c, { roughness: 0.35 }),
     button_green: standard(0x2f9e44, { emissive: 0x2f9e44, emissiveIntensity: 0.35 }),
@@ -46,45 +45,6 @@ function robotMaterials() {
     button_blue: standard(0x1c7ed6, { emissive: 0x1c7ed6, emissiveIntensity: 0.35 }),
   };
 }
-
-const GRID_VERT = /* glsl */ `
-  varying vec2 vXY;
-  void main() {
-    vXY = position.xy;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-// Engineering-paper floor: 5 cm minor / 25 cm major lines, the robot's 855 mm reach
-// circle, all fading out radially so the stage melts into the page.
-const GRID_FRAG = /* glsl */ `
-  uniform vec3 uColor;
-  uniform vec3 uAccent;
-  uniform float uAlpha;
-  varying vec2 vXY;
-  float line(vec2 p, float spacing, float width) {
-    vec2 q = p / spacing;
-    vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q);
-    return 1.0 - min(min(g.x, g.y) / width, 1.0);
-  }
-  float ring(float d, float r, float width) {
-    return 1.0 - min(abs(d - r) / (fwidth(d) * width), 1.0);
-  }
-  void main() {
-    float fade = 1.0 - smoothstep(0.35, 1.35, length(vXY - vec2(0.3, 0.0)));
-    float minor = line(vXY, 0.05, 0.9) * 0.28;
-    float major = line(vXY, 0.25, 1.1) * 0.7;
-    float d = length(vXY);
-    float reach = ring(d, 0.855, 1.2);
-    float dash = step(0.55, fract(atan(vXY.y, vXY.x) * 72.0 / 6.2831853));
-    float a = max(minor, major) * uAlpha * fade;
-    vec3 col = uColor;
-    float ra = reach * dash * fade * fade * 0.4;
-    col = mix(col, uAccent, ra / max(a + ra, 1e-4));
-    gl_FragColor = vec4(col, clamp(a + ra, 0.0, 1.0));
-    #include <colorspace_fragment>
-  }
-`;
 
 export class RobotStage {
   constructor(root) {
@@ -118,17 +78,11 @@ export class RobotStage {
     this.root.dataset.state = state;
   }
 
-  setProgress(f) {
-    this.root.style.setProperty('--progress', f.toFixed(3));
-  }
-
   async load() {
     this.setState('loading');
-    let got = 0;
-    const onChunk = (n) => { got += n; this.setProgress(Math.min(0.97, got / (WASM_BYTES + GLB_BYTES))); };
     const [mj, glb, xml, meshes] = await Promise.all([
-      loadMuJoCo(onChunk),
-      fetchBytes(new URL('fr3.glb', ASSET_BASE), onChunk),
+      loadMuJoCo(),
+      fetchBytes(new URL('fr3.glb', ASSET_BASE)),
       fetch(new URL('scene.xml', ASSET_BASE)).then((r) => r.text()),
       Promise.all(MESHES.map((m) => fetchBytes(new URL(m, ASSET_BASE)))),
     ]);
@@ -140,69 +94,20 @@ export class RobotStage {
     this.buildScene(gltf.scene);
     this.bindInput();
     this.bindLifecycle();
-    this.setProgress(1);
-    this.setState('ready');
   }
 
   /* ------------------------------------------------------------------ scene */
 
   buildScene(glbScene) {
-    const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-    const renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.0;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    const { renderer, scene } = createStudio(this.canvas);
     this.renderer = renderer;
-
-    const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.85;
-    pmrem.dispose();
     this.scene = scene;
-
     this.camera = new THREE.PerspectiveCamera(25, 1, 0.05, 30);
-
-    const key = new THREE.DirectionalLight(0xffffff, 2.1);
-    key.position.set(1.1, 2.2, 1.3);
-    key.target.position.set(0.35, 0, -0.05);
-    key.castShadow = true;
-    key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-    Object.assign(key.shadow.camera, { left: -0.9, right: 0.9, top: 0.9, bottom: -0.9, near: 0.5, far: 5 });
-    key.shadow.bias = -0.0004;
-    key.shadow.normalBias = 0.015;
-    key.shadow.radius = 5;
-    scene.add(key, key.target);
-    const rim = new THREE.DirectionalLight(0xdfe8ff, 0.9);
-    rim.position.set(-1.6, 1.4, -1.4);
-    scene.add(rim);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x303236, 0.35));
 
     const world = new THREE.Group();
     world.rotation.x = -Math.PI / 2;
     scene.add(world);
     this.world = world;
-
-    // Floor: a shadow catcher plus the grid overlay.
-    this.shadowMat = new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false });
-    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), this.shadowMat);
-    shadowPlane.receiveShadow = true;
-    world.add(shadowPlane);
-    this.gridMat = new THREE.ShaderMaterial({
-      vertexShader: GRID_VERT,
-      fragmentShader: GRID_FRAG,
-      uniforms: { uColor: { value: new THREE.Color(1, 1, 1) }, uAccent: { value: new THREE.Color(1, 0.35, 0.12) }, uAlpha: { value: 0.12 } },
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-    });
-    const grid = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), this.gridMat);
-    grid.position.z = 0.0005;
-    grid.renderOrder = -1;
-    world.add(grid);
 
     // Robot bodies from the GLB (node names are "<body>__<material>").
     const mats = robotMaterials();
@@ -229,6 +134,7 @@ export class RobotStage {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       groupFor(b).add(mesh);
+      if (bodyName === 'fr3_link0') reflectBase(mesh);
     }
 
     // Invisible collision proxies (MuJoCo's own convex meshes) for cheap robot picking.
@@ -265,6 +171,7 @@ export class RobotStage {
       mesh.receiveShadow = true;
       mesh.userData = { block: i, body: blk.body, pop: 1, hover: 0 };
       groupFor(blk.body).add(mesh);
+      reflectBase(mesh);
       return mesh;
     });
 
@@ -298,14 +205,7 @@ export class RobotStage {
   }
 
   applyTheme() {
-    const cs = getComputedStyle(document.documentElement);
-    const get = (name, fallback) => (cs.getPropertyValue(name) || '').trim() || fallback;
-    const gridRGB = get('--stage-grid', '255 255 255').split(/[\s,]+/).map(Number);
-    this.gridMat.uniforms.uColor.value.setRGB(gridRGB[0] / 255, gridRGB[1] / 255, gridRGB[2] / 255, THREE.SRGBColorSpace);
-    this.gridMat.uniforms.uAlpha.value = parseFloat(get('--stage-grid-alpha', '0.12'));
-    this.shadowMat.opacity = parseFloat(get('--stage-shadow', '0.3'));
-    const accent = new THREE.Color(get('--accent', '#ff5a1f'));
-    this.gridMat.uniforms.uAccent.value.copy(accent);
+    const accent = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
     for (const mesh of [this.ring, this.ringDot, this.stem, this.spring]) mesh.material.color.copy(accent);
   }
 
@@ -315,12 +215,12 @@ export class RobotStage {
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // Align the workspace with the selector and leave room for the controls below.
-    const center = this.hero.querySelector('.robot-controls').getBoundingClientRect();
-    const offset = center.left + center.width / 2 - (r.left + w / 2);
-    const stacked = Math.abs(offset) < 1;
-    this.camera.setViewOffset(w, h, -offset, (stacked ? 0.105 : 0.045) * h, w, h);
-    this.cam.fit = stacked ? Math.max(0.91, 0.88 * h / w) : Math.max(1, 1.38 * h / w);
+    // The poster defines the camera frame at each breakpoint, even after fading.
+    const poster = this.root.querySelector('.robot-poster').getBoundingClientRect();
+    const dx = r.left + w / 2 - (poster.left + poster.width / 2);
+    const dy = r.top + h / 2 - (poster.top + poster.height / 2);
+    this.camera.setViewOffset(w, h, dx, dy, w, h);
+    this.camera.zoom = (poster.height || h) / h;
     this.camera.updateProjectionMatrix();
     this.size = { w, h };
   }
@@ -523,6 +423,8 @@ export class RobotStage {
     this.updateMarkers(dt);
     this.updateCamera(dt);
     this.renderer.render(this.scene, this.camera);
+    // Keep the still visible until the first WebGL frame actually exists.
+    if (this.root.dataset.state !== 'ready') this.setState('ready');
     this.adapt(dt);
   }
 
@@ -592,10 +494,10 @@ export class RobotStage {
     }
     cam.az = THREE.MathUtils.clamp(cam.az, -1.0, 1.9);
     cam.el = THREE.MathUtils.clamp(cam.el, 0.1, 1.05);
-    this.intro = Math.min(1, this.intro + dt / 1.6);
+    if (!REDUCED_MOTION) this.intro = Math.min(1, this.intro + dt / 2.8);
     const ease = 1 - Math.pow(1 - this.intro, 3);
-    const dist = cam.dist * (cam.fit || 1) * (1.18 - 0.18 * ease);
-    const az = cam.az + (1 - ease) * 0.35;
+    const dist = cam.dist;
+    const az = cam.az + (1 - ease) * 0.08;
     const t = cam.target;
     const p = [t[0] + dist * Math.cos(cam.el) * Math.cos(az), t[1] + dist * Math.cos(cam.el) * Math.sin(az), t[2] + dist * Math.sin(cam.el)];
     toThree(p, this.camera.position);

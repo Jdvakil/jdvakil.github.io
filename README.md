@@ -8,14 +8,15 @@ Personal site of Jay Vakil. Plain static HTML/CSS/JS served by GitHub Pages; the
 index.html              home page (bio, publications, experience, press, teaching)
 bouldering.html         bouldering reels
 assets/css/site.css     design tokens, light/dark themes, all page styles
-assets/js/site.js       theme toggle, nav, lazy video, portrait swap, robot boot
+assets/js/site.js       theme toggle, nav, publication player, portrait swap, robot boot
+assets/js/studio.js     shared lighting, reflections, shadows and floor grid
 assets/js/fr3-sim.js    MuJoCo simulation + IK controller + pick-and-place autopilot
 assets/js/fr3-viewer.js three.js renderer and pointer interaction
 assets/js/robots.js     robot selector and loading states
 assets/js/mobile-viewer.js  three.js workspace for Stretch
 assets/js/mobile-tasks.js   Stretch block transfer planner
 assets/js/mujoco-runtime.js shared, integrity-checked WebAssembly loader
-assets/robots/           Stretch rig, visual meshes, preview and license
+assets/robots/           Stretch rig, meshes and license, plus both robot previews
 assets/js/snow.js       interactive snowfall for the homepage and bouldering intro
 assets/fr3/             robot model: scene.xml (MJCF), collision meshes, fr3.glb (visuals)
 media/web/              web-optimised images, videos, portraits and colour logos
@@ -24,9 +25,16 @@ tools/                  scripts that regenerate assets/fr3/fr3.glb, media/web/ a
 
 ## Interactive demos
 
-The Franka arm starts first. Hello Robot Stretch 2 loads on demand and serves
-as the fallback if the arm fails to load. A still preview is shown if WebGL
-or the shared runtime is unavailable.
+The Franka arm starts first. Hello Robot Stretch 2 loads on demand. Each
+robot has a transparent WebP render of its initial pose, which fades out after
+the first live frame. If WebGL or the shared runtime is unavailable, the
+selected robot remains visible as a still. Keep the camera framing and
+startup poses in sync with the images when updating either model.
+
+Publication thumbnails play silent previews in view. Open a thumbnail to
+watch the full clip, then use the arrow buttons or keys to change videos.
+The player reads `data-full` from each button and falls back to its preview
+source when no larger file is available. Escape closes the player.
 
 Stretch drives between a low bench and a raised stand, stacks three cubes and
 returns them. Tap a cube to prioritize it, drag to orbit, or press Space to

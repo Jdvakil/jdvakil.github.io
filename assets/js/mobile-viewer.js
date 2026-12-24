@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createStudio, reflectBase } from './studio.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js';
+import { loadMuJoCo, fetchBytes } from './mujoco-runtime.js?v=6';
 import { StretchTask } from './mobile-tasks.js?v=5';
 
 const assets = new URL('../robots/', import.meta.url);
@@ -44,8 +44,17 @@ class Workspace {
     this.bodies = [];
     links.traverse(mesh => {
       if (!mesh.isMesh) return;
-      this.track(mesh, mesh.name.split('__')[0]);
+      const [body, material] = mesh.name.split('__');
+      if (material === 'Reflective_Metal') {
+        mesh.material.metalness = 0.8;
+        mesh.material.roughness = 0.24;
+      }
+      this.track(mesh, body);
     });
+    // Add after traversal so the reflections are never registered as bodies.
+    for (const { mesh } of this.bodies) {
+      if (/^(base_link|link_(left|right)_wheel)__/.test(mesh.name)) reflectBase(mesh);
+    }
     this.buildStands();
     this.reset();
   }
@@ -60,7 +69,7 @@ class Workspace {
   buildStands() {
     for (const [x, y, h, w] of [[-0.295, -0.67, 0.38, 0.76], [0.425, -0.775, 0.65, 0.36]]) {
       box(this.group, [w, 0.32, 0.04], [x, y, h - 0.02], 0x57595e);
-      box(this.group, [w - 0.025, 0.30, 0.025], [x, y, 0.013], 0x3d4044);
+      reflectBase(box(this.group, [w - 0.025, 0.30, 0.025], [x, y, 0.013], 0x3d4044));
       for (const side of [-1, 1]) {
         box(this.group, [0.034, 0.04, h - 0.05], [x + side * (w / 2 - 0.048), y, h / 2 - 0.01], 0x696c70);
       }
@@ -114,39 +123,10 @@ export class MobileViewer {
     this.canvas = canvas;
     this.visible = false;
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    this.renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-    this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.scene = new THREE.Scene();
+    const { renderer, scene } = createStudio(canvas, { stretch: true });
+    this.renderer = renderer;
+    this.scene = scene;
     this.camera = new THREE.PerspectiveCamera(26, 1, 0.05, 30);
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const room = new RoomEnvironment();
-    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
-    this.scene.environmentIntensity = 0.75;
-    pmrem.dispose();
-    room.dispose();
-
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
-    key.position.set(2, 4, 2);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    Object.assign(key.shadow.camera, { left: -1.75, right: 1.75, top: 1.75, bottom: -1.75, near: 1, far: 8 });
-    key.shadow.normalBias = 0.004;
-    key.shadow.bias = -0.0002;
-    const rim = new THREE.DirectionalLight(0xffffff, 1.8);
-    rim.position.set(-1, 1, -2);
-    this.scene.add(key, key.target, rim);
-
-    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.32 }));
-    this.floor.rotation.x = -Math.PI / 2;
-    this.floor.receiveShadow = true;
-    this.grid = new THREE.GridHelper(2.8, 28, 0x888888, 0x888888);
-    this.grid.position.y = 0.001;
-    this.grid.material.transparent = true;
-    this.grid.material.opacity = 0.16;
-    this.scene.add(this.floor, this.grid);
     this.bindInput();
     new ResizeObserver(() => this.resize()).observe(canvas);
     new IntersectionObserver(([entry]) => {
@@ -185,6 +165,8 @@ export class MobileViewer {
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    const poster = this.canvas.parentElement.querySelector('.robot-poster');
+    this.camera.zoom = (poster.getBoundingClientRect().height || h) / h;
     this.camera.updateProjectionMatrix();
     this.draw(0);
   }
@@ -196,7 +178,7 @@ export class MobileViewer {
     w.tick(dt);
     if (unloading !== w.task.unloading) this.update();
     const { az, el } = w;
-    const d = Math.max(2.11, 2.03 / this.camera.aspect) / 0.46;
+    const d = 2.11 / 0.46;
     const target = new THREE.Vector3(0, 0.61, 0.37);
     this.camera.position.set(Math.cos(az) * Math.cos(el), Math.sin(el), -Math.sin(az) * Math.cos(el));
     this.camera.position.multiplyScalar(d).add(target);
