@@ -301,7 +301,6 @@ button { font: inherit; color: inherit; }
 .section-aside { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--fg-2); transition: color 0.2s; white-space: nowrap; }
 .section-aside:hover { color: var(--fg); }
 .section-aside .icon { width: 12px; height: 12px; }
-.section-note { color: var(--fg-3); font-size: 13px; margin: -12px 0 18px; }
 
 /* White tiles so full-colour logos read the same in both themes. */
 .logo-tile {
@@ -391,7 +390,6 @@ html:has(dialog[open]) { overflow: hidden; }
 a.chip:hover { color: var(--fg); border-color: var(--fg-3); }
 .chip .icon { width: 11px; height: 11px; }
 
-.contribution { color: var(--accent-text); font: 500 12px/1.35 var(--mono); }
 button.chip { cursor: pointer; background: var(--bg); }
 button.chip:enabled:hover { color: var(--fg); border-color: var(--fg-3); }
 .pub-media { transition: border-color 0.25s, box-shadow 0.25s; }

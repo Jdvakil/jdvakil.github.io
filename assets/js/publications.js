@@ -2,7 +2,7 @@
 export function bibtex(paper) {
   const read = selector => paper.querySelector(selector).textContent.trim();
   const venue = read('.venue');
-  const authors = read('.authors').replace(/[*†]/g, '');
+  const authors = read('.authors');
   const collaboration = authors.split(', including ')[0];
   const author = collaboration === authors ? authors.split(', ').join(' and ') : '{' + collaboration + '}';
   const fields = { title: '{' + read('h3') + '}', author };
