@@ -97,7 +97,6 @@ for (const dialog of dialogs) {
 }
 
 if (player) {
-  import('./publications.js').then(m => m.mountCitations(document.querySelector('.citation')));
   const buttons = [...document.querySelectorAll('button.pub-media')];
   const video = player.querySelector('video');
   const project = player.querySelector('[data-project]');

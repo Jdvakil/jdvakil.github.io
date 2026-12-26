@@ -393,30 +393,6 @@ button.chip:enabled:hover { color: var(--fg); border-color: var(--fg-3); }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
-/* Citation reader */
-.citation {
-  width: min(94vw, 642px); padding: 0; border-radius: 16px;
-  max-width: none; max-height: 94dvh; background: var(--bg-raised); color: var(--fg);
-  border: 1px solid var(--line-2); box-shadow: 0 24px 90px #0009;
-}
-.citation::backdrop { background: rgb(0 0 0 / 0.8); backdrop-filter: blur(12px); }
-.citation .screening-bar { padding: 14px 20px 8px; }
-.primary {
-  padding: 6px 16px; min-height: 40px; white-space: nowrap; flex: none; cursor: pointer;
-  font-size: 14px; font-weight: 500; border: 1px solid var(--line-2); border-radius: 9px;
-  background: var(--fg); color: var(--bg);
-}
-.primary:hover { background: var(--accent-text); }
-.citation textarea {
-  display: block; width: calc(100% - 40px); margin: 6px 20px 0; padding: 16px;
-  color: var(--fg); background: var(--bg); border-radius: 10px; border: 1px solid var(--line-2);
-  font: 13px/1.65 var(--mono); resize: vertical; max-height: 55dvh;
-}
-.citation-actions {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 16px 20px; font-size: 14px; line-height: 1.45;
-}
-
 /* Experience */
 .roles { border-top: 1px solid var(--line); }
 .role {

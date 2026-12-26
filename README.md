@@ -9,7 +9,6 @@ index.html              home page (bio, publications, experience, press, teachin
 bouldering.html         bouldering reels
 assets/css/site.css     design tokens, light/dark themes, all page styles
 assets/js/site.js       theme toggle, nav, publication player, portrait swap, robot boot
-assets/js/publications.js  BibTeX from the visible publication metadata
 assets/js/studio.js     shared lighting, reflections, shadows, floor grid and gift wrap
 assets/js/fr3-sim.js    MuJoCo simulation + IK controller + pick-and-place autopilot
 assets/js/fr3-viewer.js three.js renderer and pointer interaction
@@ -67,10 +66,8 @@ button and falls back to its preview source. Escape closes the player.
 Use figures and footage from the paper or its project for publication
 previews. Papers without source media use a text-only entry.
 
-Each article has a stable `data-cite` key. The BibTeX reader uses the displayed
-title, author order, venue, submission status and optional project link.
-Keep the author names comma-separated and mark submissions with `.pending`
-so that they export as unpublished.
+When a project website is available, link both the paper title and the
+Project page button to it. The video player uses the same button URL.
 
 ## The Franka arm
 
