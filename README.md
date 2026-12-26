@@ -52,8 +52,10 @@ meshes with `python tools/make_mobile_robots.py ../mujoco_menagerie`. Run
 `python tools/check_mobile_tasks.py` with Node, NumPy and native MuJoCo
 available to test two full stack and return cycles offline.
 
-The snowflake button toggles snowfall on both pages. Snow responds to pointer movement
-and taps, pauses outside the viewport, and starts off for visitors who prefer reduced motion.
+The snowflake button toggles snowfall on both pages. Snow builds up along the
+portrait, publication thumbnails and climbing videos. Brush or tap the top edge
+to scatter it, or turn snow off to melt it. The animation pauses offscreen and
+starts off for visitors who prefer reduced motion.
 
 ## Publications
 

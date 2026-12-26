@@ -1,6 +1,6 @@
 // Site interactions: theme, navigation, lazy media, portrait swap, and the robot stage boot.
 
-import { mountSnow } from './snow.js?v=7';
+import { mountSnow } from './snow.js?v=13';
 
 const root = document.documentElement;
 const THEME_KEY = 'jdv-theme';
