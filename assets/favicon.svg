@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Robot with cyan eyes</title>
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".65" stop-color="#f0f5fc"/>
+      <stop offset="1" stop-color="#b1c5d8"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#213448"/>
+      <stop offset=".55" stop-color="#080f17"/>
+      <stop offset="1" stop-color="#101e2a"/>
+    </linearGradient>
+    <linearGradient id="led" x2="0" y2="1">
+      <stop stop-color="#b6fbff"/>
+      <stop offset="1" stop-color="#38caff"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#0b121b" stroke-width="3">
+    <path d="M31 18 42 6" stroke-width="6"/>
+    <path d="M31 18 42 6" stroke="#c4deef" stroke-width="2"/>
+    <circle cx="42" cy="6" r="4.5" fill="#62d8ff"/>
+    <rect x="1.5" y="30.5" width="61" height="17" rx="5" fill="#78cff9"/>
+    <rect x="6.5" y="16.5" width="51" height="45" rx="16" fill="url(#shell)"/>
+  </g>
+  <rect x="12" y="24" width="40" height="28" rx="12" fill="url(#glass)"/>
+  <g fill="url(#led)">
+    <rect x="20" y="30" width="8" height="16" rx="4"/>
+    <rect x="36" y="30" width="8" height="16" rx="4"/>
+  </g>
+</svg>
